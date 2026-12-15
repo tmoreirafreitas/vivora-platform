@@ -1,0 +1,68 @@
+// =============================================================================
+// THEME — ÚNICO ponto de contato entre os tokens VIVORA e os design tokens do
+// Optimus UI (identidade-visual.md §5 regra 2; ADR-0003). Nenhum outro arquivo
+// conhece o kit. Se o modo *unstyled* for adotado no futuro, este arquivo é
+// removido e a identidade permanece intocada nos níveis 1–3.
+//
+// `html:root` + `!important`: o tema do kit é injetado em runtime como <style>
+// na <head> (depois do nosso CSS) e redefine as mesmas propriedades em `:root`.
+// Vence por especificidade (0,1,1 > 0,1,0) independente da ordem de injeção.
+// Os nomes `--p-*` abaixo foram verificados empiricamente contra o preset Aura
+// do @openng/optimus-ui 2.2.1 (não são inventados).
+// =============================================================================
+
+@use '../tokens/brand' as marca;
+
+html:root {
+  // ---- ação: o petróleo do VIVORA é o primary do kit (§2/§3) ----
+  --p-primary-color: var(--cor-acao) !important;
+  --p-primary-hover-color: var(--cor-acao-hover) !important;
+  --p-primary-active-color: var(--cor-acao-ativa) !important;
+  --p-primary-contrast-color: var(--cor-acao-texto) !important;
+
+  // ---- superfícies: fundo/suave/elevada do VIVORA (§2) ----
+  --p-content-background: var(--cor-superficie) !important;
+  --p-content-border-color: var(--cor-borda) !important;
+  --p-content-hover-background: var(--cor-superficie-suave) !important;
+  --p-content-hover-color: var(--cor-texto) !important;
+  --p-content-color: var(--cor-texto) !important;
+
+  // ---- texto ----
+  --p-text-color: var(--cor-texto) !important;
+  --p-text-hover-color: var(--cor-texto) !important;
+  --p-text-muted-color: var(--cor-texto-suave) !important;
+  --p-text-hover-muted-color: var(--cor-texto) !important;
+
+  // ---- foco: anel turquesa ≥2px em todo o kit (§3/§7) ----
+  --p-focus-ring-color: var(--cor-destaque-foco) !important;
+  --p-focus-ring-width: 2px !important;
+  --p-focus-ring-offset: 2px !important;
+  --p-form-field-focus-border-color: var(--cor-destaque-foco) !important;
+  --p-form-field-focus-ring-color: var(--cor-destaque-foco) !important;
+
+  // ---- campos de formulário (§2: campo = superfície branca, borda token) ----
+  --p-form-field-background: var(--cor-superficie) !important;
+  --p-form-field-border-color: var(--cor-borda) !important;
+
+  // ---- seleção ativa: superfície suave + texto (§2; turquesa cheio exigiria
+  // texto claro e não é permitido sobre claro — §3) ----
+  --p-highlight-background: var(--cor-superficie-suave) !important;
+  --p-highlight-color: var(--cor-texto) !important;
+  --p-highlight-focus-background: var(--cor-superficie-suave) !important;
+  --p-highlight-focus-color: var(--cor-texto) !important;
+}
+
+// Escala primary do kit (chips, badges, botões tonais) — ancorada na família
+// teal do próprio kit cuja .700 é exatamente o #0F766E da marca.
+@each $nivel, $valor in marca.$escala-primaria {
+  html:root {
+    --p-primary-#{$nivel}: #{$valor} !important;
+  }
+}
+
+// Escala de superfície do kit = neutros do VIVORA (slate).
+@each $nivel, $valor in marca.$escala-neutra {
+  html:root {
+    --p-surface-#{$nivel}: #{$valor} !important;
+  }
+}

@@ -1,0 +1,16 @@
+@if (autenticado()) {
+  @if (papel() === 'paciente') {
+    <app-casca-paciente [nome]="nome()" (sair)="sair()">
+      <router-outlet />
+    </app-casca-paciente>
+  } @else {
+    <app-casca-trabalho [papel]="papel()" [nome]="nome()" (sair)="sair()">
+      <router-outlet />
+    </app-casca-trabalho>
+  }
+} @else {
+  <app-site-header />
+  <div class="vitrine">
+    <router-outlet />
+  </div>
+}

@@ -1,0 +1,38 @@
+// Reset mínimo — mobile-first: o CSS base é o layout de tela pequena
+// (identidade-visual.md §6); ajustes de layout usam min-width, nunca o contrário.
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+// Navegação por âncoras fluida (redesign HU-001); _a11y.scss desfaz em
+// prefers-reduced-motion.
+html {
+  scroll-behavior: smooth;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}

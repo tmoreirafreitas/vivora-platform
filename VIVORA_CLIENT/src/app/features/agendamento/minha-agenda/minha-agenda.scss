@@ -1,0 +1,356 @@
+// Agenda do profissional — estação de trabalho: lista densa num painel único
+// (linha = horário, paciente, situação, ações), régua do dia na vista "Dia" e
+// colunas na "Semana". A linha se reorganiza por container query (cabe tanto
+// na lista larga quanto na coluna estreita da semana). Tokens 2/3 apenas.
+
+.agenda__painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-4);
+}
+
+// Controle segmentado: as três vistas como uma peça só.
+.agenda__visao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+
+  button {
+    min-height: 2.5rem;
+    padding: 0 var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--cor-superficie-suave);
+    }
+
+    &:first-child {
+      border-radius: var(--raio-pill) 0 0 var(--raio-pill);
+    }
+
+    &:nth-child(2) {
+      margin-left: calc(-1 * var(--espaco-3) - 1px);
+      border-radius: 0;
+    }
+
+    &:nth-child(3) {
+      margin-left: calc(-1 * var(--espaco-3) - 1px);
+      border-radius: 0 var(--raio-pill) var(--raio-pill) 0;
+    }
+  }
+}
+
+.agenda__visao--ativa {
+  background: var(--cor-superficie-escura) !important;
+  border-color: var(--cor-superficie-escura) !important;
+  color: var(--cor-texto-sobre-escura) !important;
+}
+
+.agenda__data {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+  color: var(--cor-texto);
+
+  input {
+    min-height: var(--altura-controle);
+    padding: 0 var(--espaco-3);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-md);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-family: inherit;
+    font-size: var(--fonte-texto-corpo);
+  }
+}
+
+.agenda__semana {
+  display: grid;
+  gap: var(--espaco-4);
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+
+.agenda__dia-semana {
+  min-width: 0;
+
+  .agenda__dia-titulo {
+    font-size: 0.875rem;
+  }
+}
+
+.agenda__vazio {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+}
+
+.agenda__titulo {
+  margin: 0 0 var(--espaco-3);
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  letter-spacing: -0.03em;
+}
+
+.agenda__carregando {
+  color: var(--cor-texto-suave);
+}
+
+.agenda__aviso {
+  max-width: 34rem;
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-aviso);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  line-height: 1.6;
+}
+
+.agenda__aviso-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.agenda__aviso p {
+  margin: 0;
+}
+
+.agenda__acao {
+  margin-top: var(--espaco-3);
+}
+
+.agenda__acao a {
+  color: var(--cor-acao);
+  font-weight: 600;
+}
+
+.agenda__sucesso {
+  max-width: 44rem;
+  margin: 0 0 var(--espaco-5);
+  padding: var(--espaco-4);
+  border-radius: var(--raio-controle);
+  background: var(--cor-sucesso-suave);
+  font-weight: 600;
+}
+
+.agenda__dia {
+  margin-bottom: var(--espaco-6);
+}
+
+.agenda__dia-titulo {
+  margin: 0 0 var(--espaco-3);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.agenda__regua {
+  margin-bottom: var(--espaco-4);
+  padding: var(--espaco-4) var(--espaco-2) var(--espaco-2);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+}
+
+// Lista densa: um painel, linhas separadas por fio (nada de cartão por linha).
+.agenda__lista {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.consulta-agenda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'quando status'
+    'nome nome'
+    'acoes acoes'
+    'conf conf';
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-4);
+
+  & + & {
+    border-top: 1px solid var(--cor-borda);
+  }
+}
+
+.consulta-agenda__quando {
+  grid-area: quando;
+  font-family: var(--fonte-familia-titulo);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.consulta-agenda__nome {
+  grid-area: nome;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.consulta-agenda__status {
+  grid-area: status;
+  justify-self: end;
+  padding: 2px var(--espaco-2);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie-suave);
+  color: var(--cor-acao-ativa);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.consulta-agenda__status--cancelada {
+  background: var(--cor-fundo);
+  color: var(--cor-texto-suave);
+}
+
+.consulta-agenda__status--realizada {
+  background: var(--cor-sucesso-suave);
+  color: var(--cor-sucesso);
+}
+
+.consulta-agenda--cancelada {
+  .consulta-agenda__quando,
+  .consulta-agenda__nome {
+    color: var(--cor-texto-suave);
+  }
+
+  .consulta-agenda__quando {
+    text-decoration: line-through;
+  }
+}
+
+.consulta-agenda__acoes {
+  grid-area: acoes;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-2);
+}
+
+.consulta-agenda__confirmacao {
+  grid-area: conf;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-controle);
+  background: var(--cor-fundo);
+
+  p {
+    width: 100%;
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+.consulta-agenda__erro-acao {
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+.consulta-agenda__botao,
+.consulta-agenda__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--transicao-rapida), color var(--transicao-rapida);
+
+  &:hover:not(:disabled) {
+    border-color: var(--cor-acao);
+    color: var(--cor-acao);
+  }
+}
+
+.consulta-agenda__link {
+  border-color: transparent;
+  background: transparent;
+  color: var(--cor-acao);
+}
+
+.consulta-agenda__botao--realizar {
+  border-color: var(--cor-acao);
+  background: var(--cor-acao);
+  color: var(--cor-acao-texto);
+
+  &:hover:not(:disabled) {
+    background: var(--cor-acao-hover);
+    color: var(--cor-acao-texto);
+  }
+}
+
+.consulta-agenda__botao--cancelar {
+  border-color: var(--cor-erro);
+  background: var(--cor-erro);
+  color: var(--cor-acao-texto);
+
+  &:hover:not(:disabled) {
+    color: var(--cor-acao-texto);
+    border-color: var(--cor-erro);
+  }
+}
+
+.consulta-agenda__botao:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@container (min-width: 40rem) {
+  .consulta-agenda {
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'quando nome status acoes'
+      'conf conf conf conf';
+    gap: var(--espaco-2) var(--espaco-4);
+  }
+
+  .consulta-agenda__acoes {
+    justify-content: flex-end;
+  }
+}
+
+.agenda__mais {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: var(--espaco-2) var(--espaco-5);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.alerta__tentar {
+  margin-inline-start: var(--espaco-2);
+  text-decoration: underline;
+}

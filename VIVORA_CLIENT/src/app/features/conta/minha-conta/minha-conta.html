@@ -1,0 +1,356 @@
+<div class="conta">
+  <main class="conta__painel">
+    <header class="conta__cabeca">
+      @if (!ehProfissional()) {
+        <p class="conta__data">{{ hoje }}</p>
+      }
+      <h1 class="conta__titulo">Olá, {{ sessao.user()?.nome }}</h1>
+    </header>
+
+    @if (credenciamento()?.statusCredenciamento === 'pending') {
+      <div class="conta__aviso" role="status">
+        <h2 class="conta__aviso-titulo">Cadastro pendente de validação</h2>
+        <p>
+          Seu cadastro ({{ credenciamento()?.nomeConselho }}
+          {{ credenciamento()?.registroConselho }}) foi enviado para análise.
+          Você já pode usar a plataforma, mas seu perfil não aparece na busca
+          até ser aprovado.
+        </p>
+        @if (reenviado()) {
+          <p class="conta__confirmacao" role="status">
+            Dados corrigidos e cadastro reenviado para análise.
+          </p>
+        }
+      </div>
+    }
+
+    @if (credenciamento()?.statusCredenciamento === 'approved') {
+      <div class="conta__aviso conta__aviso--aprovado" role="status">
+        <h2 class="conta__aviso-titulo">Cadastro aprovado</h2>
+        <p>
+          Seu cadastro foi aprovado. Com o perfil completo, você já aparece na
+          busca para os pacientes.
+        </p>
+      </div>
+    }
+
+    @if (credenciamento()?.statusCredenciamento === 'rejected') {
+      <div class="conta__aviso conta__aviso--rejeitado">
+        <h2 class="conta__aviso-titulo">Cadastro rejeitado</h2>
+        <p class="conta__motivo">
+          Motivo da rejeição: {{ credenciamento()?.motivoRejeicao }}
+        </p>
+        <p>
+          Corrija os dados abaixo e reenvie para nova análise. Sua conta continua
+          utilizável enquanto isso.
+        </p>
+
+        <form
+          class="conta__reenvio"
+          [formGroup]="formReenvio"
+          (ngSubmit)="enviarReenvio()"
+          novalidate
+        >
+          <label for="reenvio-nome-conselho">Nome do conselho</label>
+          <input
+            id="reenvio-nome-conselho"
+            type="text"
+            formControlName="nomeConselho"
+            aria-describedby="reenvio-nome-conselho-erro"
+            [attr.aria-invalid]="erroExibido('nomeConselho') ? true : null"
+          />
+          @if (erroExibido('nomeConselho')) {
+            <p
+              id="reenvio-nome-conselho-erro"
+              class="conta__erro-campo"
+              role="alert"
+            >
+              {{ mensagemDeErro('nomeConselho') }}
+            </p>
+          }
+
+          <label for="reenvio-registro-conselho">Registro no conselho</label>
+          <input
+            id="reenvio-registro-conselho"
+            type="text"
+            formControlName="registroConselho"
+            aria-describedby="reenvio-registro-conselho-erro"
+            [attr.aria-invalid]="erroExibido('registroConselho') ? true : null"
+          />
+          @if (erroExibido('registroConselho')) {
+            <p
+              id="reenvio-registro-conselho-erro"
+              class="conta__erro-campo"
+              role="alert"
+            >
+              {{ mensagemDeErro('registroConselho') }}
+            </p>
+          }
+
+          @if (erroReenvio()) {
+            <p class="conta__erro-campo" role="alert">{{ erroReenvio() }}</p>
+          }
+          @if (indisponivelReenvio()) {
+            <p class="conta__erro-campo" role="alert">
+              Não foi possível enviar agora. Tente novamente em instantes.
+            </p>
+          }
+
+          <button
+            type="submit"
+            class="conta__botao"
+            [disabled]="enviandoReenvio()"
+          >
+            {{
+              enviandoReenvio()
+                ? 'Reenviando…'
+                : 'Corrigir dados e reenviar para análise'
+            }}
+          </button>
+        </form>
+      </div>
+    }
+
+    @if (ehPaciente()) {
+      <div class="painel painel--paciente">
+        <section class="bilhete" aria-labelledby="painel-proxima-titulo">
+          <h2 id="painel-proxima-titulo" class="bilhete__rotulo">Próxima consulta</h2>
+          @if (erroConsultas()) {
+            <div class="painel__erro" role="alert">
+              <p>Não foi possível carregar suas consultas agora.</p>
+              <button type="button" class="painel__botao" (click)="tentarNovamenteConsultas()">
+                Tentar novamente
+              </button>
+            </div>
+          } @else if (carregandoConsultas()) {
+            <p class="painel__estado" role="status">Carregando…</p>
+          } @else if (proximaConsulta(); as proxima) {
+            <div class="bilhete__corpo">
+              <p class="bilhete__hora numeral-hora">{{ hora(proxima.inicio) }}</p>
+              <div class="bilhete__detalhes">
+                <p class="bilhete__dia">{{ dia(proxima.inicio) }}</p>
+                <p class="bilhete__nome">{{ proxima.profissionalNome }}</p>
+                <p class="bilhete__faixa numeros-tabulares">
+                  Das {{ hora(proxima.inicio) }} às {{ hora(proxima.fim) }}
+                </p>
+              </div>
+            </div>
+            <p class="bilhete__acao">
+              <a routerLink="/minha-conta/consultas">Ver detalhes e gerenciar</a>
+            </p>
+          } @else {
+            <div class="bilhete__vazio">
+              <p class="painel__estado">Nenhuma consulta agendada no momento.</p>
+              <a class="painel__cta" routerLink="/busca">
+                <app-icone nome="busca" />
+                Buscar profissionais
+              </a>
+            </div>
+          }
+        </section>
+
+        <div class="painel__colunas">
+          <section class="painel__secao" aria-labelledby="painel-resumo-titulo">
+            <h2 id="painel-resumo-titulo" class="painel__secao-titulo">Suas próximas consultas</h2>
+            <ul class="painel__resumo">
+              <li>
+                <strong
+                  class="painel__numero"
+                  [attr.aria-label]="
+                    rotuloContagem(totalAgendadasPaciente(), 'consulta agendada', 'consultas agendadas')
+                  "
+                  >{{ totalAgendadasPaciente() }}</strong
+                >
+                <span>Agendadas</span>
+              </li>
+              <li>
+                <strong
+                  class="painel__numero"
+                  [attr.aria-label]="
+                    rotuloContagem(totalCanceladasPaciente(), 'consulta cancelada', 'consultas canceladas')
+                  "
+                  >{{ totalCanceladasPaciente() }}</strong
+                >
+                <span>Canceladas</span>
+              </li>
+            </ul>
+            @if (demaisConsultas().length > 0) {
+              <ul class="painel__linhas">
+                @for (consulta of demaisConsultas(); track consulta.id) {
+                  <li class="linha">
+                    <span class="linha__hora numeral-hora">{{ hora(consulta.inicio) }}</span>
+                    <span class="linha__texto">
+                      <strong>{{ consulta.profissionalNome }}</strong>
+                      <span>{{ dia(consulta.inicio) }}</span>
+                    </span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <section class="painel__secao" aria-labelledby="painel-notif-titulo">
+            <h2 id="painel-notif-titulo" class="painel__secao-titulo">Notificações recentes</h2>
+            @if (erroNotificacoes()) {
+              <div class="painel__erro" role="alert">
+                <p>Não foi possível carregar suas notificações agora.</p>
+                <button type="button" class="painel__botao" (click)="tentarNovamenteNotificacoes()">
+                  Tentar novamente
+                </button>
+              </div>
+            } @else if (carregandoNotificacoes()) {
+              <p class="painel__estado" role="status">Carregando…</p>
+            } @else if (notificacoesRecentes().length === 0) {
+              <p class="painel__estado">Nenhuma notificação ainda.</p>
+            } @else {
+              <ul class="painel__avisos">
+                @for (notificacao of notificacoesRecentes(); track notificacao.id) {
+                  <li [class.painel__aviso--nova]="!notificacao.lida">
+                    <strong>{{ notificacao.titulo }}</strong>
+                    @if (notificacao.corpo) {
+                      <span>{{ notificacao.corpo }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+              <p class="painel__acao">
+                <a routerLink="/minha-conta/notificacoes">Ver todas as notificações</a>
+              </p>
+            }
+          </section>
+        </div>
+
+        <nav class="atalhos" aria-label="Atalhos do paciente">
+          <a class="atalho" routerLink="/busca">
+            <app-icone nome="busca" /> Buscar profissionais
+          </a>
+          <a class="atalho" routerLink="/minha-conta/consultas">
+            <app-icone nome="consultas" /> Minhas consultas
+          </a>
+          <a class="atalho" routerLink="/minha-conta/cadastro">
+            <app-icone nome="cadastro" /> Meu cadastro
+          </a>
+          <a class="atalho" routerLink="/minha-conta/notificacoes">
+            <app-icone nome="notificacoes" /> Central de notificações
+          </a>
+        </nav>
+      </div>
+    }
+
+    @if (ehProfissional()) {
+      <div class="painel painel--profissional">
+        <section class="hoje" aria-labelledby="painel-hoje-titulo">
+          <div class="hoje__cabeca">
+            <h2 id="painel-hoje-titulo" class="painel__secao-titulo">Agenda de hoje</h2>
+            <a class="hoje__link" routerLink="/minha-conta/agenda">Abrir a agenda completa</a>
+          </div>
+          @if (erroAgenda()) {
+            <div class="painel__erro" role="alert">
+              <p>Não foi possível carregar sua agenda agora.</p>
+              <button type="button" class="painel__botao" (click)="tentarNovamenteAgenda()">
+                Tentar novamente
+              </button>
+            </div>
+          } @else if (carregandoAgenda()) {
+            <p class="painel__estado" role="status">Carregando…</p>
+          } @else {
+            <app-regua-do-dia [blocos]="blocosDeHoje()" />
+            @if (agendaDeHoje().length === 0) {
+              <p class="painel__estado">Nenhum atendimento agendado para hoje.</p>
+            } @else {
+              <ul class="painel__linhas painel__linhas--hoje">
+                @for (consulta of agendaDeHoje(); track consulta.id) {
+                  <li class="linha">
+                    <span class="linha__hora numeral-hora">{{ hora(consulta.inicio) }}</span>
+                    <span class="linha__texto">
+                      <strong>{{ consulta.pacienteNome }}</strong>
+                      <span class="numeros-tabulares">Até {{ hora(consulta.fim) }}</span>
+                    </span>
+                    <a
+                      class="linha__acao"
+                      [routerLink]="['/minha-conta/prontuario', consulta.pacienteId]"
+                      [attr.aria-label]="'Ver prontuário de ' + consulta.pacienteNome"
+                      >Prontuário</a
+                    >
+                  </li>
+                }
+              </ul>
+            }
+          }
+        </section>
+
+        <div class="painel__colunas">
+          <section class="painel__secao" aria-labelledby="painel-proximos-titulo">
+            <h2 id="painel-proximos-titulo" class="painel__secao-titulo">Próximos atendimentos</h2>
+            @if (!erroAgenda() && !carregandoAgenda()) {
+              @if (proximosAtendimentos().length === 0) {
+                <p class="painel__estado">Nenhum atendimento agendado nos próximos dias.</p>
+              } @else {
+                <ul class="painel__linhas">
+                  @for (consulta of proximosAtendimentos(); track consulta.id) {
+                    <li class="linha">
+                      <span class="linha__hora numeral-hora">{{ hora(consulta.inicio) }}</span>
+                      <span class="linha__texto">
+                        <strong>{{ consulta.pacienteNome }}</strong>
+                        <span>{{ dia(consulta.inicio) }}</span>
+                      </span>
+                    </li>
+                  }
+                </ul>
+              }
+            }
+          </section>
+
+          <section class="painel__secao" aria-labelledby="painel-resumo-prof-titulo">
+            <h2 id="painel-resumo-prof-titulo" class="painel__secao-titulo">Resumo da agenda</h2>
+            <ul class="painel__resumo">
+              <li>
+                <strong
+                  class="painel__numero"
+                  [attr.aria-label]="
+                    rotuloContagem(totalAgendadasProfissional(), 'consulta agendada', 'consultas agendadas')
+                  "
+                  >{{ totalAgendadasProfissional() }}</strong
+                >
+                <span>Agendadas</span>
+              </li>
+              <li>
+                <strong
+                  class="painel__numero"
+                  [attr.aria-label]="
+                    rotuloContagem(totalRealizadasProfissional(), 'consulta realizada', 'consultas realizadas')
+                  "
+                  >{{ totalRealizadasProfissional() }}</strong
+                >
+                <span>Realizadas</span>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <nav class="atalhos" aria-label="Atalhos do profissional">
+          <a class="atalho" routerLink="/minha-conta/agenda">
+            <app-icone nome="agenda" /> Minha agenda
+          </a>
+          <a class="atalho" routerLink="/minha-conta/disponibilidade">
+            <app-icone nome="disponibilidade" /> Configurar minha disponibilidade
+          </a>
+          <a class="atalho" routerLink="/minha-conta/perfil">
+            <app-icone nome="perfil" /> Configurar meu perfil público
+          </a>
+          <a class="atalho" routerLink="/minha-conta/notificacoes">
+            <app-icone nome="notificacoes" /> Central de notificações
+          </a>
+        </nav>
+      </div>
+    }
+
+    @if (ehAdmin()) {
+      <p class="conta__acao">
+        <a routerLink="/administracao/validacao-de-profissionais">
+          Validar cadastros de profissionais
+        </a>
+      </p>
+    }
+  </main>
+</div>

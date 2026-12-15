@@ -1,0 +1,316 @@
+// Histórico do paciente na casca da área autenticada. Mesma linguagem do
+// bilhete de "Minhas consultas" (canhoto com o dia, picote tracejado), com uma
+// diferença que é a razão desta tela: o presente. A linha "Hoje" é o único
+// ponto âmbar da página — tudo acima ainda vai acontecer, tudo abaixo já foi.
+
+.historico__painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-4);
+}
+
+.historico__cabecalho {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.historico__titulo {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  letter-spacing: -0.03em;
+}
+
+.historico__intro {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--cor-texto-suave);
+  line-height: 1.6;
+}
+
+.historico__estado {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.historico__aviso {
+  max-width: 34rem;
+  padding: var(--espaco-5);
+  border: 1px dashed var(--cor-borda-controle);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+  line-height: 1.6;
+
+  p {
+    margin: 0;
+  }
+}
+
+.historico__aviso-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.historico__acao {
+  margin-top: var(--espaco-3) !important;
+
+  a {
+    color: var(--cor-acao);
+    font-weight: 600;
+  }
+}
+
+// Trilho segmentado: uma peça só, a situação ativa em tinta.
+.historico__filtros {
+  display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
+  justify-self: start;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+
+  button {
+    min-height: 2.5rem;
+    padding: 0 var(--espaco-3);
+    border: 0;
+    border-radius: var(--raio-pill);
+    background: transparent;
+    white-space: nowrap;
+    color: var(--cor-texto);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--cor-superficie-suave);
+    }
+  }
+
+  .historico__filtro--ativo,
+  .historico__filtro--ativo:hover {
+    background: var(--cor-superficie-escura);
+    color: var(--cor-texto-sobre-escura);
+  }
+}
+
+.historico__vazio {
+  margin: 0;
+  padding: var(--espaco-5);
+  border: 1px dashed var(--cor-borda-controle);
+  border-radius: var(--raio-card);
+  color: var(--cor-texto-suave);
+}
+
+.historico__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// O presente: filete âmbar que atravessa a coluna, com o dia por extenso.
+.historico__hoje {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  margin: var(--espaco-2) 0;
+
+  &::before,
+  &::after {
+    content: '';
+    height: 2px;
+    background: var(--cor-agora);
+  }
+
+  &::before {
+    flex: 0 0 var(--espaco-4);
+  }
+
+  &::after {
+    flex: 1;
+  }
+}
+
+.historico__hoje-rotulo {
+  padding: 2px var(--espaco-3);
+  border-radius: var(--raio-pill);
+  background: var(--cor-agora-suave);
+  color: var(--cor-texto);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.historico__mais {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0 var(--espaco-5);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+}
+
+// ── Bilhete ──────────────────────────────────────────────────────────────────
+
+.consulta {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+}
+
+.consulta__canhoto {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding-right: var(--espaco-3);
+  border-right: 1px dashed var(--cor-borda-controle);
+}
+
+.consulta__dia-numero {
+  font-family: var(--fonte-familia-titulo);
+  font-size: 1.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.consulta__mes,
+.consulta__ano {
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+}
+
+.consulta__ano {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.consulta__nome {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: var(--fonte-familia-titulo);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.consulta__quando {
+  grid-column: 2;
+  grid-row: 2;
+  color: var(--cor-texto-suave);
+  font-size: 0.9375rem;
+}
+
+.consulta__status {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  padding: 2px var(--espaco-2);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie-suave);
+  color: var(--cor-acao-ativa);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.consulta__status--completed {
+  background: var(--cor-sucesso-suave);
+  color: var(--cor-texto);
+}
+
+.consulta__status--cancelled {
+  background: var(--cor-fundo);
+  color: var(--cor-texto-suave);
+}
+
+.consulta--cancelada {
+  background: transparent;
+  border-style: dashed;
+
+  .consulta__nome,
+  .consulta__dia-numero {
+    color: var(--cor-texto-suave);
+  }
+}
+
+.consulta__registro-botao,
+.consulta__registro {
+  grid-column: 2 / -1;
+}
+
+.consulta__registro-botao {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-acao);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  // Chevron que gira ao abrir: o estado aberto/fechado também é visual.
+  &::after {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translateY(-2px);
+    transition: transform 160ms ease;
+  }
+
+  &[aria-expanded='true']::after {
+    transform: rotate(-135deg) translateY(-2px);
+  }
+}
+
+.consulta__registro {
+  margin-top: var(--espaco-2);
+}
+
+@media (max-width: 30rem) {
+  .consulta {
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+  }
+
+  .consulta__status {
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .consulta__registro-botao::after {
+    transition: none;
+  }
+}

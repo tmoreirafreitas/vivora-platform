@@ -1,0 +1,567 @@
+// Início por papel — paciente: o bilhete da próxima consulta (numeral grande)
+// e duas colunas leves; profissional: a régua de hoje como peça central e
+// colunas densas. Números sem cartão decorativo. Tokens 2/3 apenas.
+
+.conta {
+  display: block;
+}
+
+.conta__painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-6);
+}
+
+.conta__cabeca {
+  display: grid;
+  gap: var(--espaco-1);
+}
+
+.conta__data {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.conta__titulo {
+  margin: 0;
+  font-size: clamp(1.875rem, 4.5vw, 2.75rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+// ---- Estrutura comum ---------------------------------------------------------
+
+.painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-6);
+}
+
+.painel__colunas {
+  display: grid;
+  gap: var(--espaco-6);
+}
+
+.painel__secao {
+  min-width: 0;
+}
+
+.painel__secao-titulo {
+  margin: 0 0 var(--espaco-4);
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+.painel__estado {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.painel__erro {
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-controle);
+  background: var(--cor-erro-suave);
+
+  p {
+    margin: 0 0 var(--espaco-2);
+  }
+}
+
+.painel__botao {
+  min-height: 2.5rem;
+  padding: 0 var(--espaco-4);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--cor-acao);
+    color: var(--cor-acao);
+  }
+}
+
+.painel__acao {
+  margin: var(--espaco-4) 0 0;
+
+  a {
+    font-weight: 600;
+  }
+}
+
+.painel__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--altura-controle);
+  padding: 0 var(--espaco-5);
+  border-radius: var(--raio-pill);
+  background: var(--cor-acao);
+  color: var(--cor-acao-texto);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--cor-acao-hover);
+  }
+}
+
+// Resumo em linha: número grande + rótulo, sem caixa.
+.painel__resumo {
+  display: flex;
+  gap: var(--espaco-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 2px;
+  }
+
+  span {
+    color: var(--cor-texto-suave);
+    font-size: var(--fonte-texto-apoio);
+    font-weight: 500;
+  }
+}
+
+.painel__numero {
+  font-family: var(--fonte-familia-titulo);
+  font-size: 2.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+// Linhas de consulta: hora em numeral à esquerda, texto, ação opcional.
+.painel__linhas {
+  display: grid;
+  margin: var(--espaco-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.painel__linhas--hoje {
+  margin-top: var(--espaco-2);
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.linha__hora {
+  font-size: 1.375rem;
+}
+
+.linha__texto {
+  display: grid;
+  min-width: 0;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  span {
+    color: var(--cor-texto-suave);
+    font-size: var(--fonte-texto-apoio);
+  }
+}
+
+.linha__acao {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-pill);
+  color: var(--cor-texto);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--cor-acao);
+    color: var(--cor-acao);
+  }
+}
+
+.painel__avisos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 2px;
+    padding: var(--espaco-3) 0 var(--espaco-3) var(--espaco-4);
+    border-top: 1px solid var(--cor-borda);
+    position: relative;
+  }
+
+  span {
+    color: var(--cor-texto-suave);
+    font-size: 0.9375rem;
+  }
+}
+
+// Não lida: ponto petróleo + texto "nova" não é necessário — o título em
+// negrito e o ponto juntos distinguem; a central traz o estado por extenso.
+.painel__aviso--nova::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--espaco-3) + 0.45rem);
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cor-acao);
+}
+
+// Atalhos: fileira de pílulas com ícone.
+.atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  padding-top: var(--espaco-5);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.atalho {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--altura-controle);
+  padding: 0 var(--espaco-4) 0 var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color var(--transicao-rapida);
+
+  app-icone {
+    color: var(--cor-acao);
+  }
+
+  &:hover {
+    border-color: var(--cor-acao);
+  }
+}
+
+// ---- Paciente: o bilhete ------------------------------------------------------
+
+.bilhete {
+  position: relative;
+  padding: var(--espaco-5);
+  border-radius: var(--raio-painel);
+  background: var(--cor-superficie-escura);
+  color: var(--cor-texto-sobre-escura);
+  overflow: hidden;
+
+  // Picote do bilhete: dois recortes na lateral, na cor do fundo da página.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3.4rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--cor-fundo);
+  }
+
+  &::before {
+    left: -0.625rem;
+  }
+
+  &::after {
+    right: -0.625rem;
+  }
+
+  .painel__estado {
+    color: var(--cor-texto-suave-sobre-escura);
+  }
+
+  .painel__erro {
+    color: var(--cor-texto);
+  }
+}
+
+.bilhete__rotulo {
+  margin: 0;
+  padding-bottom: var(--espaco-4);
+  border-bottom: 1px dashed var(--cor-borda-sobre-escura);
+  color: var(--cor-texto-suave-sobre-escura);
+  font-family: var(--fonte-familia-texto);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.bilhete__corpo {
+  display: grid;
+  gap: var(--espaco-4);
+  margin-top: var(--espaco-5);
+}
+
+.bilhete__hora {
+  margin: 0;
+  color: var(--cor-texto-sobre-escura);
+  font-size: var(--fonte-numeral);
+}
+
+.bilhete__detalhes {
+  display: grid;
+  gap: var(--espaco-1);
+
+  p {
+    margin: 0;
+  }
+}
+
+.bilhete__dia {
+  color: var(--cor-agora);
+  font-weight: 600;
+}
+
+.bilhete__nome {
+  font-family: var(--fonte-familia-titulo);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.bilhete__faixa {
+  color: var(--cor-texto-suave-sobre-escura);
+  font-size: 0.9375rem;
+}
+
+.bilhete__acao {
+  margin: var(--espaco-5) 0 0;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--altura-controle);
+    padding: 0 var(--espaco-5);
+    border-radius: var(--raio-pill);
+    background: var(--cor-texto-sobre-escura);
+    color: var(--cor-texto);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--cor-superficie-suave);
+    }
+  }
+}
+
+.bilhete__vazio {
+  display: grid;
+  justify-items: start;
+  gap: var(--espaco-4);
+  margin-top: var(--espaco-5);
+
+  .painel__estado {
+    font-family: var(--fonte-familia-titulo);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--cor-texto-sobre-escura);
+  }
+
+  .painel__cta {
+    background: var(--cor-texto-sobre-escura);
+    color: var(--cor-texto);
+
+    &:hover {
+      background: var(--cor-superficie-suave);
+    }
+  }
+}
+
+// ---- Profissional: a régua de hoje --------------------------------------------
+
+.hoje {
+  min-width: 0;
+  padding: var(--espaco-5) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+}
+
+.hoje__cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin-bottom: var(--espaco-3);
+
+  .painel__secao-titulo {
+    margin: 0;
+  }
+}
+
+.hoje__link {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.painel--profissional {
+  .painel__secao {
+    padding: var(--espaco-5) var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-card);
+    background: var(--cor-superficie);
+  }
+
+  .atalhos {
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+// ---- Credenciamento (HU-003/HU-005) -------------------------------------------
+// Texto + título próprios — a cor nunca é o único canal da informação.
+
+.conta__aviso {
+  max-width: 44rem;
+  padding: var(--espaco-4) var(--espaco-5);
+  border: 1px solid color-mix(in srgb, var(--cor-aviso) 30%, transparent);
+  border-radius: var(--raio-card);
+  background: var(--cor-aviso-suave);
+  line-height: 1.6;
+}
+
+.conta__aviso-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.conta__aviso p {
+  margin: 0;
+}
+
+.conta__aviso--rejeitado {
+  border-color: color-mix(in srgb, var(--cor-erro) 30%, transparent);
+  background: var(--cor-erro-suave);
+}
+
+.conta__aviso--aprovado {
+  border-color: color-mix(in srgb, var(--cor-sucesso) 30%, transparent);
+  background: var(--cor-sucesso-suave);
+}
+
+.conta__motivo {
+  margin-bottom: var(--espaco-2) !important;
+  font-weight: 600;
+}
+
+.conta__confirmacao {
+  margin-top: var(--espaco-3) !important;
+  font-weight: 600;
+}
+
+.conta__reenvio {
+  display: grid;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-4);
+
+  label {
+    font-weight: 600;
+  }
+
+  input {
+    min-height: var(--altura-controle);
+    padding: var(--espaco-2) var(--espaco-3);
+    border: 1px solid var(--cor-borda-controle);
+    border-radius: var(--raio-controle);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+  }
+}
+
+.conta__erro-campo {
+  margin: 0;
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+.conta__botao {
+  justify-self: start;
+  min-height: var(--altura-controle);
+  margin-top: var(--espaco-2);
+  padding: 0 var(--espaco-5);
+  border: 0;
+  border-radius: var(--raio-pill);
+  background: var(--cor-acao);
+  color: var(--cor-acao-texto);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--cor-acao-hover);
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+}
+
+.conta__acao {
+  margin: 0;
+
+  a {
+    font-weight: 600;
+  }
+}
+
+// ---- Tela larga ---------------------------------------------------------------
+
+@media (min-width: 48rem) {
+  .bilhete {
+    padding: var(--espaco-6) var(--espaco-7);
+  }
+
+  .bilhete__corpo {
+    grid-template-columns: auto 1fr;
+    align-items: end;
+    gap: var(--espaco-6);
+  }
+
+  .bilhete__detalhes {
+    padding-bottom: var(--espaco-2);
+  }
+
+  .painel__colunas {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--espaco-7);
+  }
+
+  .hoje {
+    padding: var(--espaco-5) var(--espaco-5) var(--espaco-4);
+  }
+
+  .painel--profissional .painel__colunas {
+    grid-template-columns: 1.6fr 1fr;
+    gap: var(--espaco-5);
+  }
+}

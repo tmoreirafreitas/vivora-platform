@@ -1,0 +1,65 @@
+// Mobile-first: uma coluna no celular, lado a lado a partir de 48rem (§6).
+.escolha {
+  display: block;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: var(--espaco-5) var(--espaco-4);
+
+  h1 {
+    font-family: var(--fonte-familia-titulo);
+    font-size: var(--fonte-titulo-h1);
+    font-weight: 700;
+  }
+}
+
+.escolha__apoio {
+  margin-top: var(--espaco-2);
+  color: var(--cor-texto-suave);
+}
+
+.opcoes {
+  list-style: none;
+  display: grid;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-4);
+}
+
+.opcao {
+  display: block;
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-suave);
+  padding: var(--espaco-4);
+  text-decoration: none;
+  color: var(--cor-texto);
+  transition: border-color var(--duracao-transicao) ease;
+
+  &:hover {
+    border-color: var(--cor-destaque-foco);
+  }
+
+  h2 {
+    font-family: var(--fonte-familia-titulo);
+    font-size: var(--fonte-titulo-h2);
+    font-weight: 600;
+  }
+
+  p {
+    margin-top: var(--espaco-1);
+    color: var(--cor-texto-suave);
+  }
+}
+
+.opcao__acao {
+  display: inline-block;
+  margin-top: var(--espaco-3);
+  color: var(--cor-acao);
+  font-weight: 600;
+}
+
+@media (min-width: 48rem) {
+  .opcoes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

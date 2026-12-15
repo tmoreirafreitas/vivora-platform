@@ -1,0 +1,95 @@
+<div class="pacientes">
+  <h1 class="pacientes__titulo">Pacientes</h1>
+
+  @if (sessao.user() && !ehProfissional()) {
+    <div class="pacientes__aviso" role="status">
+      <h2 class="pacientes__aviso-titulo">Área do profissional</h2>
+      <p>
+        A lista de pacientes fica na conta do profissional. Entre com uma conta de
+        profissional para ver quem você atende.
+      </p>
+    </div>
+  } @else {
+    <p class="pacientes__apoio">
+      Quem já foi agendado com você. Abra um paciente para ver o prontuário completo,
+      com os registros de todos os profissionais que o atendem.
+    </p>
+
+    <div class="pacientes__busca">
+      <label for="pacientes-busca">Buscar paciente pelo nome</label>
+      <input
+        id="pacientes-busca"
+        pInputText
+        type="search"
+        autocomplete="off"
+        maxlength="100"
+        [value]="termo()"
+        (input)="aoDigitar($event)"
+      />
+    </div>
+
+    @if (erro() && pacientes().length === 0) {
+      <div class="alerta" role="alert">
+        Não foi possível carregar seus pacientes. Verifique sua conexão e tente novamente.
+        <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (!ehProfissional() || carregando()) {
+      <p class="pacientes__estado" role="status">Carregando seus pacientes…</p>
+    } @else if (pacientes().length === 0 && filtro()) {
+      <div class="pacientes__vazio" role="status">
+        <p>Nenhum paciente com “{{ filtro() }}”. Confira a grafia ou limpe a busca.</p>
+        <button type="button" class="pacientes__limpar" (click)="limparBusca()">
+          Limpar busca
+        </button>
+      </div>
+    } @else if (pacientes().length === 0) {
+      <div class="pacientes__vazio" role="status">
+        <p>
+          Seus pacientes aparecem aqui a partir do primeiro agendamento com você e
+          continuam aqui mesmo que a consulta seja cancelada.
+        </p>
+        <a class="pacientes__agenda" routerLink="/minha-conta/agenda">Ver a agenda</a>
+      </div>
+    } @else {
+      <p class="pacientes__total" role="status">{{ rotuloTotal() }}</p>
+
+      <ul class="rol">
+        @for (paciente of pacientes(); track paciente.pacienteId; let i = $index) {
+          @if (i === posicaoDoHoje()) {
+            <li class="rol__hoje"><span>Hoje</span></li>
+          }
+          <li class="rol__linha" [class.rol__linha--marcada]="ehFutura(paciente)">
+            <a
+              class="rol__nome"
+              [routerLink]="['/minha-conta/prontuario', paciente.pacienteId]"
+            >{{ paciente.pacienteNome }}</a>
+            <span class="rol__consulta">{{ rotuloConsulta(paciente) }}</span>
+            <span class="rol__registros">{{ rotuloRegistros(paciente.totalRegistros) }}</span>
+          </li>
+        }
+      </ul>
+
+      @if (erro()) {
+        <div class="alerta" role="alert">
+          Não foi possível carregar mais pacientes.
+          <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+            Tentar novamente
+          </button>
+        </div>
+      }
+
+      @if (proximaPagina() !== null) {
+        <button
+          type="button"
+          class="pacientes__mais"
+          [disabled]="carregandoMais()"
+          (click)="mostrarMais()"
+        >
+          {{ carregandoMais() ? 'Carregando mais pacientes…' : 'Mostrar mais pacientes' }}
+        </button>
+      }
+    }
+  }
+</div>

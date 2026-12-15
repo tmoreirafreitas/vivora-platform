@@ -1,0 +1,198 @@
+// Busca (HU-006) — título grande e uma barra de busca única em superfície
+// branca; resultados em grade de cartões. Serve à vitrine pública e ao
+// ambiente do paciente. Tokens de nível 2/3 apenas.
+
+.busca__painel {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.busca__titulo {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.busca__intro {
+  max-width: 38rem;
+  margin: 0 0 var(--espaco-3);
+  color: var(--cor-texto-suave);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.busca__formulario {
+  display: grid;
+  gap: var(--espaco-4);
+  margin-bottom: var(--espaco-5);
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-elevado);
+
+  ::ng-deep .p-button {
+    width: 100%;
+    min-height: 3rem;
+    border-radius: var(--raio-pill);
+    font-weight: 600;
+  }
+}
+
+.busca__campo {
+  display: grid;
+  gap: var(--espaco-2);
+  min-width: 0;
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  select,
+  input {
+    min-height: 3rem;
+    padding: var(--espaco-2) var(--espaco-3);
+    border: 1px solid var(--cor-borda-controle);
+    border-radius: var(--raio-controle);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-size: 1rem;
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+}
+
+.busca__ajuda {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+  line-height: 1.5;
+}
+
+.busca__erro-campo {
+  margin: 0;
+  color: var(--cor-erro);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@media (min-width: 48rem) {
+  .busca__formulario {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    align-items: start;
+    padding: var(--espaco-5);
+
+    ::ng-deep p-button {
+      margin-top: 1.8rem;
+    }
+
+    ::ng-deep .p-button {
+      width: auto;
+      padding-inline: var(--espaco-6);
+    }
+  }
+}
+
+.busca__botao {
+  min-height: 2.75rem;
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cor-acao);
+    outline-offset: 2px;
+  }
+}
+
+.busca__botao--primario {
+  border-color: var(--cor-acao);
+  background: var(--cor-acao);
+  color: var(--cor-acao-texto);
+
+  &:hover:not(:disabled) {
+    background: var(--cor-acao-hover);
+  }
+}
+
+.busca__botao--discreto {
+  color: var(--cor-texto-suave);
+  font-weight: 400;
+}
+
+.busca__estado {
+  max-width: 36rem;
+  line-height: 1.6;
+}
+
+.busca__vazio {
+  max-width: 36rem;
+  padding: var(--espaco-5);
+  border: 1px dashed var(--cor-borda-controle);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+  line-height: 1.6;
+}
+
+.busca__vazio-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.busca__vazio p {
+  margin: 0;
+}
+
+.busca__contagem {
+  margin: 0 0 var(--espaco-4);
+  color: var(--cor-texto-suave);
+}
+
+.busca__lista {
+  display: grid;
+  gap: var(--espaco-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.busca__item {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+}
+
+.busca__perfil {
+  margin: var(--espaco-2) 0 0 var(--espaco-1);
+
+  a {
+    color: var(--cor-acao);
+    font-weight: 600;
+  }
+}
+
+.busca__paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3) var(--espaco-4);
+  margin-top: var(--espaco-6);
+}

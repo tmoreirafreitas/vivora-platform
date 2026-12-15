@@ -1,0 +1,183 @@
+// Pedido de exames na casca da área autenticada: a mesma anatomia do registro do
+// atendimento (painel único, rótulo-campo-contador), com os dois textos reunidos numa
+// só folha — exames em cima, instruções abaixo de um fio — porque são um único pedido.
+// Tokens de nível 2/3 apenas.
+
+.pedido__painel {
+  max-width: var(--largura-conteudo);
+  margin-inline: auto;
+  padding: 0 var(--espaco-4) var(--espaco-8);
+}
+
+.pedido__titulo {
+  margin: 0 0 var(--espaco-5);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h1);
+}
+
+.pedido__carregando {
+  color: var(--cor-texto-suave);
+}
+
+.pedido__aviso {
+  max-width: 34rem;
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-aviso);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  line-height: 1.6;
+}
+
+.pedido__aviso-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.pedido__aviso p {
+  margin: 0;
+}
+
+.pedido__voltar {
+  margin-top: var(--espaco-4);
+}
+
+.pedido__voltar a,
+.pedido__voltar-link {
+  color: var(--cor-acao);
+  font-weight: 600;
+}
+
+.alerta__tentar {
+  margin-inline-start: var(--espaco-2);
+  text-decoration: underline;
+}
+
+.pedido__formulario {
+  max-width: 44rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+// A folha do pedido: uma superfície, dois campos separados por um fio.
+.pedido__folha {
+  display: flex;
+  flex-direction: column;
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+}
+
+.pedido__campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.pedido__campo--instrucoes {
+  margin-top: var(--espaco-4);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.pedido__rotulo {
+  font-family: var(--fonte-familia-titulo);
+  font-weight: 600;
+}
+
+.pedido__opcional {
+  font-family: var(--fonte-familia-base, inherit);
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+
+.pedido__ajuda,
+.pedido__contador {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+}
+
+.pedido__texto {
+  width: 100%;
+  min-height: 7rem;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-md);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font: inherit;
+  line-height: 1.6;
+  resize: vertical;
+
+  &[aria-invalid='true'] {
+    border-color: var(--cor-erro);
+  }
+}
+
+.pedido__erro-campo,
+.pedido__erro-acao {
+  margin: 0;
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+.pedido__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.pedido__botao {
+  min-height: 2.75rem;
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--cor-acao);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  color: var(--cor-acao);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+}
+
+// HU-015: de qual atendimento o pedido nasce — faixa de contexto acima da folha,
+// com a saída (desvincular) ao alcance, antes de escrever o pedido.
+.pedido__vinculo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+  margin: 0 0 var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-4);
+  border-inline-start: 3px solid var(--cor-acao);
+  border-radius: 0 var(--raio-controle) var(--raio-controle) 0;
+  background: var(--cor-superficie-suave);
+  color: var(--cor-texto);
+  font-weight: 600;
+
+  p {
+    margin: 0;
+  }
+}
+
+.pedido__desvincular {
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-acao);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

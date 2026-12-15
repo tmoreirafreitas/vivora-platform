@@ -1,0 +1,59 @@
+// Estilos específicos da tela; a casca vem de AuthPortal e os controles das
+// classes globais de formulário (styles/base/_forms.scss).
+
+.botao--largo {
+  width: 100%;
+}
+
+.alerta__acao {
+  margin: var(--espaco-2) 0 0;
+}
+
+.alerta__tentar {
+  margin-inline-start: var(--espaco-2);
+  text-decoration: underline;
+}
+
+// Seções do formulário longo: o cabeçalho separa o pessoal do profissional sem
+// cartão novo — hierarquia por texto e respiro, dentro da identidade do portal.
+.secao {
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+  margin: var(--espaco-6) 0 var(--espaco-4);
+}
+
+// Escolha de especialidades: linha de toque generosa (alvo ≥ 44px), grade que
+// empilha no mobile e abre em duas colunas quando o painel comporta.
+.especialidades {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaco-1);
+}
+
+@media (min-width: 40rem) {
+  .especialidades {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.especialidade {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 2.75rem;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  cursor: pointer;
+}
+
+.especialidade input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.especialidade input:focus-visible {
+  outline: 2px solid var(--cor-destaque-foco);
+  outline-offset: 2px;
+}

@@ -1,0 +1,408 @@
+// Lista de consultas na casca da área autenticada (padrão de minha-conta):
+// painel único; cada consulta é uma linha que empilha nome/data/status no
+// estreito. Tokens de nível 2/3 apenas.
+
+.consultas__painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-4);
+}
+
+// Filtro como trilho segmentado: uma peça só, a situação ativa em tinta.
+.consultas__filtros {
+  display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
+  justify-self: start;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+
+  button {
+    min-height: 2.5rem;
+    padding: 0 var(--espaco-3);
+    border: 0;
+    border-radius: var(--raio-pill);
+    background: transparent;
+    white-space: nowrap;
+    color: var(--cor-texto);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--cor-superficie-suave);
+    }
+  }
+}
+
+.consultas__filtro--ativo {
+  background: var(--cor-superficie-escura) !important;
+  color: var(--cor-texto-sobre-escura) !important;
+}
+
+.consultas__vazio {
+  margin: 0;
+  padding: var(--espaco-5);
+  border: 1px dashed var(--cor-borda-controle);
+  border-radius: var(--raio-card);
+  color: var(--cor-texto-suave);
+}
+
+.consulta__detalhes-botao {
+  justify-self: start;
+  min-height: 2.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-acao);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.consulta__detalhes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--espaco-2) var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-controle);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-size: var(--fonte-texto-apoio);
+
+  p {
+    margin: 0;
+  }
+}
+
+.consultas__titulo {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  letter-spacing: -0.03em;
+}
+
+.consultas__carregando {
+  color: var(--cor-texto-suave);
+}
+
+.consultas__aviso {
+  max-width: 34rem;
+  padding: var(--espaco-5);
+  border: 1px dashed var(--cor-borda-controle);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+  line-height: 1.6;
+}
+
+.consultas__aviso-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.consultas__aviso p {
+  margin: 0;
+}
+
+.consultas__acao {
+  margin-top: var(--espaco-3);
+}
+
+.consultas__acao a {
+  color: var(--cor-acao);
+  font-weight: 600;
+}
+
+.consultas__lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  margin: 0 0 var(--espaco-5);
+  padding: 0;
+  list-style: none;
+}
+
+// Bilhete: canhoto com o dia à esquerda (picote tracejado), conteúdo à direita.
+.consulta {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espaco-1) var(--espaco-4);
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+}
+
+// Tudo abaixo do nome/horário ocupa a coluna de conteúdo inteira. Seletores
+// explícitos: um "> *" ganharia do canhoto por causa do encapsulamento.
+.consulta__detalhes-botao,
+.consulta__detalhes,
+.consulta__acoes,
+.consulta__confirmacao,
+.consulta__remarcacao {
+  grid-column: 2 / -1;
+}
+
+.consulta__canhoto {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding-right: var(--espaco-3);
+  border-right: 1px dashed var(--cor-borda-controle);
+}
+
+.consulta__dia-numero {
+  font-family: var(--fonte-familia-titulo);
+  font-size: 1.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.consulta__mes {
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+}
+
+.consulta__nome {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: var(--fonte-familia-titulo);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.consulta__quando {
+  grid-column: 2;
+  grid-row: 2;
+  color: var(--cor-texto-suave);
+  font-size: 0.9375rem;
+}
+
+.consulta__status {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  padding: 2px var(--espaco-2);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie-suave);
+  color: var(--cor-acao-ativa);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.consulta__status--cancelada {
+  background: var(--cor-fundo);
+  color: var(--cor-texto-suave);
+}
+
+.consulta--cancelada {
+  background: transparent;
+  border-style: dashed;
+
+  .consulta__nome,
+  .consulta__dia-numero {
+    color: var(--cor-texto-suave);
+  }
+}
+
+.consultas__sucesso {
+  max-width: 44rem;
+  margin: 0 0 var(--espaco-5);
+  padding: var(--espaco-4);
+  border-radius: var(--raio-controle);
+  background: var(--cor-sucesso-suave);
+  font-weight: 600;
+}
+
+.consulta__acoes,
+.consulta__confirmacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-2);
+}
+
+.consulta__confirmacao {
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-controle);
+  background: var(--cor-fundo);
+}
+
+.consulta__confirmacao p {
+  width: 100%;
+  margin: 0;
+}
+
+.consulta__erro-acao {
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+.consulta__botao {
+  min-height: 2.5rem;
+  padding: 0 var(--espaco-4);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--cor-acao);
+  }
+}
+
+.consulta__botao--cancelar {
+  color: var(--cor-erro);
+
+  &:hover:not(:disabled) {
+    border-color: var(--cor-erro);
+  }
+}
+
+.consulta__botao--remarcar {
+  border-color: var(--cor-acao);
+  background: var(--cor-acao);
+  color: var(--cor-acao-texto);
+
+  &:hover:not(:disabled) {
+    background: var(--cor-acao-hover);
+  }
+}
+
+// Dentro da confirmação, "Sim, cancelar" é a ação principal — cheia.
+.consulta__confirmacao .consulta__botao--cancelar {
+  border-color: var(--cor-erro);
+  background: var(--cor-erro);
+  color: var(--cor-acao-texto);
+}
+
+.consulta__botao:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.consulta__remarcacao {
+  margin-top: var(--espaco-3);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.consulta__remarcacao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  margin-bottom: var(--espaco-3);
+}
+
+.consulta__remarcacao-titulo {
+  margin: 0;
+  font-size: var(--fonte-titulo-h3);
+}
+
+.consulta__fechar {
+  min-height: 2.75rem;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: none;
+  background: transparent;
+  color: var(--cor-acao);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.consulta__livres-estado {
+  color: var(--cor-texto-suave);
+  line-height: 1.6;
+  margin: 0 0 var(--espaco-4);
+}
+
+.consulta__grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--espaco-2);
+  margin-bottom: var(--espaco-4);
+}
+
+.consulta__horario {
+  min-height: 2.75rem;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-controle);
+  font-variant-numeric: tabular-nums;
+  background: var(--cor-superficie);
+  font: inherit;
+  cursor: pointer;
+}
+
+.consulta__horario:hover {
+  border-color: var(--cor-acao);
+}
+
+.consulta__horario--selecionado {
+  border-color: var(--cor-acao);
+  background: var(--cor-acao);
+  color: var(--cor-acao-texto);
+}
+
+.consulta__mais-livres {
+  min-height: 2.75rem;
+  margin-bottom: var(--espaco-4);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.consulta__confirmacao-remarcacao {
+  padding: var(--espaco-4);
+  border-radius: var(--raio-controle);
+  background: var(--cor-superficie-suave);
+}
+
+.consulta__confirmacao-remarcacao p {
+  margin: 0 0 var(--espaco-4);
+  line-height: 1.6;
+}
+
+.consulta__confirmacao-remarcacao .consulta__erro-acao {
+  margin-bottom: var(--espaco-3);
+}
+
+.consultas__mais {
+  min-height: 2.75rem;
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.alerta__tentar {
+  margin-inline-start: var(--espaco-2);
+  text-decoration: underline;
+}

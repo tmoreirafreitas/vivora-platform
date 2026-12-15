@@ -1,0 +1,263 @@
+// Ambiente do paciente — claro, arejado, "app" no celular (barra de abas
+// inferior) e pílulas centrais em tela larga. Tokens de nível 2/3 apenas.
+
+.paciente {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--cor-fundo);
+  padding-bottom: calc(var(--altura-abas) + env(safe-area-inset-bottom, 0px));
+}
+
+.paciente__pular {
+  position: absolute;
+  left: var(--espaco-3);
+  top: -4rem;
+  z-index: 60;
+  padding: var(--espaco-2) var(--espaco-3);
+  border-radius: var(--raio-controle);
+  background: var(--cor-acao);
+  color: var(--cor-acao-texto);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:focus-visible {
+    top: var(--espaco-3);
+  }
+}
+
+.paciente__barra {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid var(--cor-borda);
+  isolation: isolate;
+
+  // O vidro mora num pseudo-elemento: backdrop-filter no próprio cabeçalho
+  // viraria bloco de contenção e prenderia a barra de abas fixa do celular.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--cor-vidro-cabecalho);
+    backdrop-filter: saturate(1.4) blur(14px);
+  }
+}
+
+.paciente__barra-interna {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  max-width: var(--largura-conteudo);
+  min-height: 3.75rem;
+  margin: 0 auto;
+  padding: 0 var(--espaco-4);
+}
+
+// Marca: minúsculas em Bricolage + o ponto âmbar do "agora".
+.marca {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  color: var(--cor-texto);
+  font-family: var(--fonte-familia-titulo);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.marca__agora {
+  width: 7px;
+  height: 7px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--cor-agora);
+}
+
+// Celular: a navegação desce para uma barra de abas fixa. Sete destinos não
+// cabem com rótulo: cada aba mostra o ícone e só a ativa se alarga com o nome.
+.abas {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  display: flex;
+  gap: 2px;
+  min-height: var(--altura-abas);
+  padding: var(--espaco-1) var(--espaco-2) env(safe-area-inset-bottom, 0px);
+  background: var(--cor-superficie);
+  border-top: 1px solid var(--cor-borda);
+  box-shadow: 0 -8px 24px -16px rgba(16, 42, 39, 0.25);
+}
+
+.aba {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: var(--altura-controle);
+  padding: var(--espaco-1);
+  border-radius: var(--raio-controle);
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--transicao-rapida), background-color var(--transicao-rapida);
+
+  app-icone {
+    padding: 3px 14px;
+    border-radius: var(--raio-pill);
+    transition: background-color var(--transicao-rapida);
+  }
+
+  &:hover {
+    color: var(--cor-texto);
+  }
+
+  &--ativa {
+    flex-grow: 1.6;
+    color: var(--cor-acao);
+
+    app-icone {
+      background: var(--cor-superficie-suave);
+    }
+  }
+}
+
+.aba__curto {
+  display: none;
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.aba--ativa .aba__curto {
+  display: inline;
+}
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-left: auto;
+}
+
+.usuario__avatar {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--cor-superficie-escura);
+  color: var(--cor-texto-sobre-escura);
+  font-family: var(--fonte-familia-titulo);
+  font-weight: 700;
+}
+
+.usuario__nome {
+  display: none;
+  max-width: 12rem;
+  overflow: hidden;
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usuario__sair {
+  display: grid;
+  place-items: center;
+  width: var(--altura-controle);
+  height: var(--altura-controle);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cor-superficie-suave);
+    color: var(--cor-texto);
+  }
+}
+
+.paciente__conteudo {
+  max-width: var(--largura-paciente);
+  margin: 0 auto;
+  padding: var(--espaco-5) var(--espaco-4) var(--espaco-7);
+}
+
+@media (min-width: 48rem) {
+  .paciente {
+    padding-bottom: 0;
+  }
+
+  .abas {
+    position: static;
+    display: flex;
+    gap: var(--espaco-1);
+    min-height: 0;
+    margin: 0 auto;
+    padding: var(--espaco-1);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-pill);
+    background: var(--cor-fundo);
+    box-shadow: none;
+  }
+
+  .aba {
+    flex: 0 0 auto;
+    flex-direction: row;
+    gap: var(--espaco-2);
+    min-height: 2.5rem;
+    padding: 0 var(--espaco-3);
+    border-radius: var(--raio-pill);
+    font-size: 0.875rem;
+
+    app-icone {
+      padding: 0;
+      background: none;
+    }
+
+    &--ativa {
+      background: var(--cor-superficie);
+      color: var(--cor-texto);
+      box-shadow: var(--sombra-suave), 0 0 0 1px var(--cor-borda);
+
+      app-icone {
+        color: var(--cor-acao);
+        background: none;
+      }
+    }
+  }
+
+  .aba--ativa {
+    padding-right: var(--espaco-4);
+  }
+
+  .paciente__conteudo {
+    padding: var(--espaco-7) var(--espaco-5) var(--espaco-8);
+  }
+}
+
+@media (min-width: 64rem) {
+  .usuario__nome {
+    display: inline;
+  }
+}
+
+// Tela larga: há espaço para todos os rótulos curtos ao lado dos ícones.
+@media (min-width: 80rem) {
+  .aba__curto {
+    display: inline;
+  }
+
+  .aba {
+    padding: 0 var(--espaco-4) 0 var(--espaco-3);
+  }
+}

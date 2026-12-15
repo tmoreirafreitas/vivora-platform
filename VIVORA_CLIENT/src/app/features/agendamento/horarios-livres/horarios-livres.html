@@ -1,0 +1,120 @@
+<section class="horarios" aria-labelledby="horarios-livres-titulo">
+  <h2 id="horarios-livres-titulo" class="horarios__titulo">Horários livres</h2>
+  <p class="horarios__apoio">
+    Escolha um horário livre e confirme para agendar — a consulta fica marcada no
+    mesmo momento.
+  </p>
+
+  @if (sessao.state() === 'anonymous') {
+    <p class="horarios__conta">
+      Você só precisa de conta para agendar — escolha um horário e entre ou crie
+      sua conta.
+    </p>
+  }
+
+  @if (carregando() && horarios().length === 0) {
+    <p class="horarios__carregando" role="status">Carregando horários…</p>
+  } @else if (erro() && horarios().length === 0) {
+    <div class="alerta" role="alert">
+      Não foi possível carregar os horários deste profissional. Verifique sua
+      conexão e tente novamente.
+      <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (horarios().length === 0) {
+    <p class="horarios__vazio" role="status">
+      Nenhum horário livre nos próximos dias para este profissional. Volte mais
+      tarde para ver novos horários.
+    </p>
+  } @else {
+    <div class="horarios__dias">
+      @for (dia of dias(); track dia.chave) {
+        <div class="horarios__dia" role="group" [attr.aria-label]="'Horários livres de ' + dia.rotulo">
+          <p class="horarios__dia-rotulo" aria-hidden="true">{{ dia.rotulo }}</p>
+          <div class="horarios__grade">
+            @for (horario of dia.itens; track horario.inicio) {
+              <button
+                type="button"
+                class="horario numeros-tabulares"
+                [disabled]="confirmando()"
+                [class.horario--selecionado]="selecionado()?.inicio === horario.inicio"
+                [attr.aria-pressed]="
+                  selecionado()?.inicio === horario.inicio ? true : null
+                "
+                [attr.aria-label]="rotuloHorario(horario)"
+                (click)="escolher(horario)"
+              >
+                {{ hora(horario.inicio) }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (erro()) {
+      <div class="alerta" role="alert">
+        Não foi possível carregar mais horários. Verifique sua conexão e tente
+        novamente.
+        <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    }
+
+    @if (proximaPagina() !== null) {
+      <button
+        type="button"
+        class="horarios__mais"
+        [disabled]="carregandoMais()"
+        (click)="mostrarMais()"
+      >
+        {{ carregandoMais() ? 'Carregando mais horários…' : 'Mostrar mais horários' }}
+      </button>
+    }
+  }
+
+  @if (avisoPapel()) {
+    <p class="alerta" role="status">
+      Agendar é para pacientes: entre com uma conta de paciente para escolher
+      este horário.
+    </p>
+  }
+
+  @if (selecionado()) {
+    <div class="confirmacao">
+      <p class="confirmacao__texto">
+        Agendar consulta com {{ profissionalNome() }} em
+        <strong>{{ rotuloHorario(selecionado()!) }}</strong>?
+      </p>
+      <div class="confirmacao__acoes">
+        <button
+          type="button"
+          class="confirmacao__botao"
+          [disabled]="confirmando()"
+          (click)="confirmarAgendamento()"
+        >
+          {{ confirmando() ? 'Agendando…' : 'Agendar consulta' }}
+        </button>
+        <button
+          type="button"
+          class="confirmacao__outro"
+          [disabled]="confirmando()"
+          (click)="cancelarEscolha()"
+        >
+          Escolher outro horário
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (erroConfirmacao()) {
+    <p class="alerta" role="alert">{{ erroConfirmacao() }}</p>
+  }
+  @if (indisponivelConfirmacao()) {
+    <p class="alerta" role="alert">
+      Não foi possível agendar agora. Verifique sua conexão e tente novamente.
+    </p>
+  }
+</section>

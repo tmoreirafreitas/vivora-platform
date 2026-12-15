@@ -1,0 +1,43 @@
+<section class="atendimento" aria-label="O que foi registrado neste atendimento">
+  @if (carregando() && itens().length === 0) {
+    <p class="atendimento__estado" role="status">Carregando o que foi registrado…</p>
+  } @else if (erro() && itens().length === 0) {
+    <div class="alerta" role="alert">
+      Não foi possível carregar este atendimento. Verifique sua conexão e tente novamente.
+      <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (itens().length === 0) {
+    <p class="atendimento__estado" role="status">
+      Nada foi registrado neste atendimento até agora. Quando o profissional escrever o registro
+      ou pedir exames, eles aparecem aqui.
+    </p>
+  } @else {
+    <ul class="atendimento__itens">
+      @for (item of itens(); track item.id) {
+        <li><app-entrada-prontuario [item]="item" [mostrarAtendimento]="false" /></li>
+      }
+    </ul>
+
+    @if (erro()) {
+      <div class="alerta" role="alert">
+        Não foi possível carregar o restante. Verifique sua conexão e tente novamente.
+        <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    }
+
+    @if (proximaPagina() !== null) {
+      <button
+        type="button"
+        class="atendimento__mais"
+        [disabled]="carregando()"
+        (click)="mostrarMais()"
+      >
+        {{ carregando() ? 'Carregando…' : 'Mostrar mais deste atendimento' }}
+      </button>
+    }
+  }
+</section>

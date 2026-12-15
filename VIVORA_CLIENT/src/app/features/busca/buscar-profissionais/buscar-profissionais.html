@@ -1,0 +1,140 @@
+<div class="busca">
+  <main class="busca__painel">
+    <h1 class="busca__titulo">Buscar profissionais</h1>
+    <p class="busca__intro">
+      Escolha a especialidade e, se quiser, refine pela cidade ou região.
+      Você só precisa de conta para agendar — aqui pode ver perfis livremente.
+    </p>
+
+    <form
+      class="busca__formulario"
+      [formGroup]="formulario"
+      (ngSubmit)="aoBuscar()"
+      novalidate
+    >
+      <div class="busca__campo">
+        <label for="busca-especialidade">Especialidade</label>
+        <select
+          id="busca-especialidade"
+          formControlName="especialidadeId"
+          aria-describedby="especialidade-ajuda especialidade-erro"
+          [attr.aria-invalid]="erroEspecialidade() ? true : null"
+        >
+          <option value="" disabled>Selecione uma especialidade</option>
+          @for (especialidade of especialidades(); track especialidade.id) {
+            <option [value]="especialidade.id">{{ especialidade.nome }}</option>
+          }
+        </select>
+        <p id="especialidade-ajuda" class="busca__ajuda">
+          Somente profissionais verificados pelo VIVORA aparecem nos resultados.
+        </p>
+        @if (erroEspecialidade()) {
+          <p id="especialidade-erro" class="busca__erro-campo" role="alert">
+            {{ erroEspecialidade() }}
+          </p>
+        }
+      </div>
+
+      <div class="busca__campo">
+        <label for="busca-localidade">Cidade ou região</label>
+        <input
+          id="busca-localidade"
+          pInputText
+          type="text"
+          formControlName="localidade"
+          autocomplete="off"
+          placeholder="Ex.: Campo Grande ou Zona Norte"
+        />
+      </div>
+
+      <p-button
+        type="submit"
+        [label]="carregando() ? 'Buscando…' : 'Buscar'"
+        [disabled]="carregando() || catalogoCarregando()"
+      />
+    </form>
+
+    @if (catalogoErro()) {
+      <div class="busca__estado" role="alert">
+        <p>
+          Não foi possível carregar as especialidades. Verifique sua conexão
+          e tente novamente.
+        </p>
+        <button type="button" class="busca__botao" (click)="carregarCatalogo()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (carregando() && !paginaResposta()) {
+      <p class="busca__estado" role="status">Buscando profissionais…</p>
+    } @else if (erroBusca()) {
+      <div class="busca__estado" role="alert">
+        <p>
+          Não foi possível buscar profissionais agora. Verifique sua conexão
+          e tente novamente.
+        </p>
+        <button type="button" class="busca__botao" (click)="tentarNovamenteBusca()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (paginaResposta(); as pagina) {
+      @if (pagina.itens.length === 0) {
+        <div class="busca__vazio" role="status">
+          <h2 class="busca__vazio-titulo">Nenhum profissional encontrado</h2>
+          <p>
+            Ajuste a especialidade ou a cidade ou região e tente novamente —
+            novos profissionais verificados entram na busca todos os dias.
+          </p>
+        </div>
+      } @else {
+        <p class="busca__contagem" role="status">{{ textoContagem(pagina) }}</p>
+
+        <ul class="busca__lista">
+          @for (item of pagina.itens; track item.profissionalId) {
+            <li class="busca__item">
+              <app-cartao-perfil-publico
+                [nome]="item.nome"
+                [especialidades]="nomesEspecialidades(item)"
+                [cidade]="item.local.cidade"
+                [regiao]="item.local.regiao"
+                [endereco]="item.local.endereco"
+                [verificado]="true"
+                [proximoHorario]="proximoHorarioDe(item.profissionalId)"
+              />
+              <p class="busca__perfil">
+                <a [routerLink]="['/profissionais', item.profissionalId]">
+                  Ver perfil de {{ item.nome }}
+                </a>
+              </p>
+            </li>
+          }
+        </ul>
+
+        @if (pagina.totalPaginas > 1) {
+          <nav class="busca__paginacao" aria-label="Páginas da busca">
+            <button
+              type="button"
+              class="busca__botao busca__botao--discreto"
+              (click)="paginaAnterior()"
+              [disabled]="pagina.pagina <= 1 || carregando()"
+            >
+              Página anterior
+            </button>
+            <span>Página {{ pagina.pagina }} de {{ pagina.totalPaginas }}</span>
+            <button
+              type="button"
+              class="busca__botao busca__botao--discreto"
+              (click)="proximaPagina()"
+              [disabled]="!pagina.temProximaPagina || carregando()"
+            >
+              Próxima página
+            </button>
+          </nav>
+        }
+      }
+    } @else if (!buscou()) {
+      <p class="busca__estado">
+        Escolha uma especialidade para ver os profissionais publicados.
+      </p>
+    }
+  </main>
+</div>

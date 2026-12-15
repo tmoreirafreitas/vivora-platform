@@ -1,0 +1,116 @@
+# VIVORA — ambiente local: infraestrutura (ADR-0012) + aplicação em container (ADR-0016).
+# Dev-only. Os valores vêm do `.env` da raiz (`cp .env.example .env`).
+#   tudo:      docker compose -f infra/docker-compose.yml --env-file .env up -d
+#   só infra:  docker compose -f infra/docker-compose.yml up -d postgres mailpit   # app no host
+# Sem `.env` os serviços de infra sobe com os defaults de dev; `api` e `client` exigem o arquivo,
+# porque é dele que vêm a chave de assinatura, as credenciais SMTP e a semente do admin (SEG-C01).
+name: vivora
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: vivora-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-vivora}
+      POSTGRES_USER: ${POSTGRES_USER:-vivora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vivora} # dev-only: senha descartável, nunca reutilizar fora do dev
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - vivora-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vivora} -d ${POSTGRES_DB:-vivora}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - vivora-net
+    restart: unless-stopped
+    # NOTA (ape-database / ADR-0005): a extensão Postgres `btree_gist` — necessária para as
+    # constraints EXCLUDE de não-conflito de agenda — será habilitada por MIGRATION do app
+    # (CREATE EXTENSION), NÃO por init script SQL neste compose.
+
+  mailpit:
+    image: axllent/mailpit # captador de e-mail dev-only; UI web em http://localhost:8025
+    container_name: vivora-mailpit
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025" # SMTP
+      - "${MAILPIT_UI_PORT:-8025}:8025" # UI web
+    healthcheck:
+      # a imagem embute healthcheck nativo (`/mailpit readyz`); o binário `mp` não existe nesta versão —
+      # usamos o mesmo comando nativo da imagem com intervalos iguais aos do postgres
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - vivora-net
+    restart: unless-stopped
+
+  api:
+    # Imagem do backend: definição dentro do projeto (ADR-0016 item 1).
+    build:
+      context: ../VIVORA_SERVICE
+      dockerfile: docker/Dockerfile
+    image: vivora-api:dev
+    container_name: vivora-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    env_file:
+      - ../.env # não versionado: chave de assinatura, credenciais SMTP e semente do admin
+    environment:
+      # O container desta entrega roda o comportamento de dev: migrations e seed no start
+      # (ADR-0012 item 2 — schema só por migration do app, nunca init script aqui).
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ASPNETCORE_URLS: http://0.0.0.0:5000
+      # Dentro da rede do compose o host é o nome do serviço, não localhost (ADR-0016 item 6).
+      # A porta interna do Postgres é sempre 5432 — `POSTGRES_PORT` publica a porta no host.
+      # Os defaults são os de dev descartáveis; nenhum credencial de ambiente real entra aqui (SEG-C01).
+      ConnectionStrings__Vivora: Host=postgres;Port=5432;Database=${POSTGRES_DB:-vivora};Username=${POSTGRES_USER:-vivora};Password=${POSTGRES_PASSWORD:-vivora}
+      Email__Smtp__Host: mailpit
+      Email__Smtp__Port: 1025
+      Cors__AllowedOrigins__0: ${CLIENT_ORIGIN:-http://localhost:4200}
+    ports:
+      - "${API_PORT:-5000}:5000"
+    healthcheck:
+      # sonda anônima que também confirma a conectividade com o banco (HU fundação)
+      test: ["CMD", "curl", "-fsS", "http://localhost:5000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+    networks:
+      - vivora-net
+    restart: unless-stopped
+
+  client:
+    # Imagem da SPA: nginx servindo o build de produção, com proxy de /api para a API.
+    build:
+      context: ../VIVORA_CLIENT
+      dockerfile: docker/Dockerfile
+    image: vivora-client:dev
+    container_name: vivora-client
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${CLIENT_PORT:-4200}:80" # mesma URL de hoje: http://localhost:4200
+    healthcheck:
+      # nginx escuta IPv4 apenas (`listen 80`); `localhost` resolve para ::1 primeiro no Alpine
+      # e recusa a conexão — por isso a sonda usa 127.0.0.1.
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - vivora-net
+    restart: unless-stopped
+
+volumes:
+  vivora-postgres-data:
+
+networks:
+  vivora-net:

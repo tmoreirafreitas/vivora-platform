@@ -1,0 +1,91 @@
+<app-site-header [secoes]="true" />
+
+<main class="landing">
+  <!-- APRESENTAÇÃO — título grande à esquerda; à direita, o horário sendo
+       confirmado: a régua de horários é a assinatura "Hora marcada". -->
+  <section class="hero" aria-label="Proposta de valor do VIVORA">
+    <div class="hero__texto">
+      <h1 class="hero__titulo">O especialista certo, confirmado na hora.</h1>
+      <p class="hero__proposta">
+        O VIVORA conecta você a profissionais de saúde verificados:
+        busque por especialidade e cidade ou região e garanta o horário
+        escolhido no momento do agendamento.
+      </p>
+      <div class="hero__acoes">
+        <a class="hero__acao" routerLink="/busca">
+          <app-icone nome="busca" />
+          Buscar profissionais
+        </a>
+        <a class="hero__acao-secundaria" href="#como-funciona">Ver como funciona</a>
+      </div>
+    </div>
+
+    <div class="vitrine" aria-hidden="true">
+      <div class="vitrine__cabeca">
+        <span class="vitrine__chip">Cardiologia</span>
+        <span class="vitrine__local"><app-icone nome="local" /> Centro, Campo Grande</span>
+      </div>
+      <p class="vitrine__dia">Quinta-feira, 18 de dezembro</p>
+      <ul class="vitrine__horarios">
+        <li class="numeros-tabulares">08:30</li>
+        <li class="numeros-tabulares vitrine__ocupado">09:10</li>
+        <li class="numeros-tabulares">10:30</li>
+        <li class="numeros-tabulares vitrine__escolhido">14:30</li>
+        <li class="numeros-tabulares">15:10</li>
+        <li class="numeros-tabulares">16:40</li>
+      </ul>
+      <div class="vitrine__confirmacao">
+        <span class="vitrine__hora numeral-hora">14:30</span>
+        <span class="vitrine__selo">Horário garantido</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENEFÍCIOS — três afirmações lado a lado, separadas por fio. -->
+  <section class="secao" id="beneficios" aria-labelledby="titulo-beneficios">
+    <div class="secao__cabeca">
+      <h2 id="titulo-beneficios" class="secao__titulo">Benefícios</h2>
+      <p class="secao__intro">
+        Confiança clínica com a agilidade que a rotina da saúde exige.
+      </p>
+    </div>
+    <ul class="beneficios">
+      @for (beneficio of beneficios; track beneficio.titulo) {
+        <li class="beneficio">
+          <span class="beneficio__icone"><app-icone [nome]="beneficio.icone" /></span>
+          <h3>{{ beneficio.titulo }}</h3>
+          <p>{{ beneficio.descricao }}</p>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- FUNCIONALIDADES — o único bloco em tinta da página. -->
+  <section class="secao" id="funcionalidades" aria-labelledby="titulo-funcionalidades">
+    <div class="painel">
+      <h2 id="titulo-funcionalidades" class="painel__titulo">Funcionalidades</h2>
+      <ul class="painel__lista">
+        @for (funcionalidade of funcionalidades; track funcionalidade) {
+          <li>{{ funcionalidade }}</li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA — sequência real: a numeração é informação. -->
+  <section class="secao" id="como-funciona" aria-labelledby="titulo-como-funciona">
+    <div class="secao__cabeca">
+      <h2 id="titulo-como-funciona" class="secao__titulo">Como funciona</h2>
+    </div>
+    <ol class="passos">
+      @for (passo of passosComoFunciona; track passo; let i = $index) {
+        <li class="passo">
+          <span class="passo__numero numeral-hora" aria-hidden="true">{{ i + 1 }}</span>
+          <p>{{ passo }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+</main>
+
+<app-site-footer />

@@ -1,0 +1,13 @@
+# VIVORA — contexto de build da API (ADR-0016): só código-fonte e csproj entram na imagem.
+# Padrões com `**/` porque o build do .NET cria bin/obj dentro de cada projeto.
+**/bin/
+**/obj/
+tests/
+docker/
+.git/
+*.user
+TestResults/
+coverage*.xml
+*.opencover.xml
+.env
+.env.local

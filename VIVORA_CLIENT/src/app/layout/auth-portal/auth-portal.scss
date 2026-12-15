@@ -1,0 +1,150 @@
+// Portal de acesso — painel em tinta com o momento da confirmação (numeral
+// grande) e formulário sobre porcelana. Empilha como faixa compacta no
+// celular. Tokens de nível 2/3 apenas.
+
+.portal {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--cor-fundo);
+}
+
+.portal__tinta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  background: var(--cor-superficie-escura);
+  color: var(--cor-texto-sobre-escura);
+}
+
+.portal__marca {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  color: var(--cor-texto-sobre-escura);
+  font-family: var(--fonte-familia-titulo);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.portal__agora {
+  width: 7px;
+  height: 7px;
+  margin-bottom: 5px;
+  border-radius: 50%;
+  background: var(--cor-agora);
+}
+
+.portal__momento,
+.portal__apoio {
+  display: none;
+}
+
+.portal__frase {
+  margin: 0;
+  color: var(--cor-texto-suave-sobre-escura);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 500;
+}
+
+.portal__painel {
+  display: flex;
+  align-items: center;
+  padding: var(--espaco-6) var(--espaco-4) var(--espaco-7);
+}
+
+.portal__coluna {
+  width: min(100%, 27rem);
+  margin-inline: auto;
+  animation: portalEntrada var(--duracao-entrada) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.portal__coluna h1 {
+  margin: 0 0 var(--espaco-2);
+  font-size: var(--fonte-titulo-h1);
+}
+
+.portal__coluna .apoio {
+  margin: 0 0 var(--espaco-5);
+  color: var(--cor-texto-suave);
+  line-height: 1.6;
+}
+
+@keyframes portalEntrada {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@media (min-width: 52rem) {
+  .portal {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .portal__tinta {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: var(--espaco-4);
+    padding: var(--espaco-6) var(--espaco-7);
+  }
+
+  .portal__momento {
+    display: grid;
+    gap: var(--espaco-3);
+    margin-top: auto;
+  }
+
+  .portal__hora {
+    color: var(--cor-texto-sobre-escura);
+    font-size: clamp(5rem, 11vw, 9rem);
+  }
+
+  .portal__selo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    font-weight: 600;
+
+    &::before {
+      content: '';
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--cor-agora);
+    }
+  }
+
+  .portal__frase {
+    max-width: 22rem;
+    margin-top: var(--espaco-5);
+    color: var(--cor-texto-sobre-escura);
+    font-family: var(--fonte-familia-titulo);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .portal__apoio {
+    display: block;
+    max-width: 22rem;
+    margin: 0;
+    color: var(--cor-texto-suave-sobre-escura);
+  }
+
+  .portal__painel {
+    padding: var(--espaco-7) var(--espaco-6);
+  }
+}

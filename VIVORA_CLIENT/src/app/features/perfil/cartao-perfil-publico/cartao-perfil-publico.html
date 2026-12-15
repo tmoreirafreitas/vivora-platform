@@ -1,0 +1,63 @@
+<article class="cartao" [attr.aria-label]="'Perfil de ' + nome()">
+  <p class="cartao__nome">{{ nome() }}</p>
+
+  @if (verificado()) {
+    <p class="cartao__selo">
+      <span aria-hidden="true">✓</span> Profissional verificado
+    </p>
+  }
+
+  @if (especialidades().length > 0) {
+    <ul class="cartao__especialidades">
+      @for (especialidade of especialidades(); track especialidade) {
+        <li class="cartao__especialidade">{{ especialidade }}</li>
+      }
+    </ul>
+  } @else {
+    <p class="cartao__vazio">Nenhuma especialidade informada.</p>
+  }
+
+  @if (expandirLocal()) {
+    @if (cidade()) {
+      <button
+        type="button"
+        class="cartao__local-botao"
+        [attr.aria-expanded]="localExpandido()"
+        (click)="alternarLocal()"
+      >
+        Local de atendimento: {{ textoLocal() }}
+        <span aria-hidden="true">{{ localExpandido() ? '▾' : '▸' }}</span>
+        <span class="cartao__local-acao">
+          {{ localExpandido() ? 'Ocultar endereço' : 'Ver endereço completo' }}
+        </span>
+      </button>
+
+      @if (localExpandido()) {
+        <div class="cartao__local-expandido">
+          @if (endereco()) {
+            <p class="cartao__endereco">{{ endereco() }}</p>
+            <app-mapa-localizacao [enderecoBusca]="enderecoParaMapa()" />
+          } @else {
+            <p class="cartao__vazio">Endereço completo não informado.</p>
+          }
+        </div>
+      }
+    } @else {
+      <p class="cartao__vazio">Local ainda não informado.</p>
+    }
+  } @else {
+    @if (cidade()) {
+      <p class="cartao__local">{{ textoLocal() }}</p>
+    } @else {
+      <p class="cartao__vazio">Local ainda não informado.</p>
+    }
+
+    @if (endereco()) {
+      <p class="cartao__endereco">{{ endereco() }}</p>
+    }
+  }
+
+  @if (proximoHorario()) {
+    <p class="cartao__proximo">Próximo horário livre: {{ proximoHorario() }}</p>
+  }
+</article>

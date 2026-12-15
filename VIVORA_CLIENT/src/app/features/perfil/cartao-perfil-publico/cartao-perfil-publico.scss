@@ -1,0 +1,116 @@
+// Cartão público ("Hora marcada"): nome em Bricolage, selo de verificação,
+// especialidades em menta, local como metadado e o próximo horário livre
+// como rodapé com o ponto âmbar. Tokens de nível 2/3 apenas.
+
+.cartao {
+  height: 100%;
+  padding: var(--espaco-5);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-card);
+}
+
+.cartao__nome {
+  margin: 0 0 var(--espaco-3);
+  font-family: var(--fonte-familia-titulo);
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.cartao__especialidades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0 0 var(--espaco-4);
+  padding: 0;
+  list-style: none;
+}
+
+.cartao__especialidade {
+  padding: var(--espaco-1) var(--espaco-3);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie-suave);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+}
+
+.cartao__local {
+  margin: 0;
+  font-weight: 600;
+}
+
+.cartao__endereco {
+  margin: var(--espaco-1) 0 0;
+  color: var(--cor-texto-suave);
+}
+
+.cartao__vazio {
+  margin: 0 0 var(--espaco-3);
+  color: var(--cor-texto-suave);
+  font-style: italic;
+}
+
+.cartao__selo {
+  margin: 0 0 var(--espaco-3);
+  color: var(--cor-acao-ativa);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+}
+
+.cartao__local-botao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-1) var(--espaco-2);
+  min-height: var(--altura-controle);
+  padding: var(--espaco-2) 0;
+  border: 0;
+  background: none;
+  color: var(--cor-texto);
+  font-family: inherit;
+  font-size: var(--fonte-texto-corpo);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cartao__local-acao {
+  color: var(--cor-acao);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.cartao__local-expandido {
+  display: grid;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-2);
+}
+
+.cartao__local-expandido .cartao__endereco {
+  margin: 0;
+}
+
+.cartao__proximo {
+  margin: var(--espaco-3) 0 0;
+  padding-top: var(--espaco-3);
+  border-top: 1px dashed var(--cor-borda-controle);
+  color: var(--cor-texto);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  &::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: var(--espaco-2);
+    border-radius: 50%;
+    background: var(--cor-agora);
+    vertical-align: 1px;
+  }
+}

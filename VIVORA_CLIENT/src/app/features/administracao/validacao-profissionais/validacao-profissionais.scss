@@ -1,0 +1,207 @@
+// Fila de validação do administrador (HU-005): superfície de trabalho calma sobre o
+// Portal sereno — mesmos tokens da área autenticada, hierarquia pela leitura dos dados
+// declarados e ações sempre nomeadas pelo resultado.
+
+.validacao {
+  display: block;
+}
+
+.validacao__painel {
+  max-width: var(--largura-conteudo);
+  margin-inline: auto;
+  padding: 0 var(--espaco-4) var(--espaco-8);
+}
+
+.validacao__titulo {
+  margin: 0 0 var(--espaco-3);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h1);
+}
+
+.validacao__intro {
+  max-width: 36rem;
+  margin: 0 0 var(--espaco-6);
+  color: var(--cor-texto-suave);
+  line-height: 1.6;
+}
+
+.validacao__feedback {
+  max-width: 36rem;
+  margin: 0 0 var(--espaco-5);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-sucesso);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  line-height: 1.6;
+}
+
+.validacao__erro {
+  max-width: 36rem;
+  margin: 0 0 var(--espaco-5);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-erro);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  line-height: 1.6;
+}
+
+.validacao__estado {
+  max-width: 36rem;
+  line-height: 1.6;
+}
+
+.validacao__lista {
+  display: grid;
+  gap: var(--espaco-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.validacao__item {
+  padding: var(--espaco-5);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+}
+
+.validacao__nome {
+  margin: 0;
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.validacao__email {
+  margin: var(--espaco-1) 0 var(--espaco-4);
+  color: var(--cor-texto-suave);
+}
+
+.validacao__dados {
+  display: grid;
+  gap: var(--espaco-2) var(--espaco-6);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  margin: 0 0 var(--espaco-3);
+
+  dt {
+    color: var(--cor-texto-suave);
+    font-size: var(--fonte-titulo-h3);
+  }
+
+  dd {
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+.validacao__meta {
+  margin: 0 0 var(--espaco-4);
+  color: var(--cor-texto-suave);
+  line-height: 1.5;
+}
+
+.validacao__reenvios {
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+.validacao__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+}
+
+.validacao__botao {
+  min-height: 2.75rem;
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-family: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cor-acao);
+    outline-offset: 2px;
+  }
+}
+
+.validacao__botao--primario {
+  border-color: var(--cor-acao);
+  background: var(--cor-acao);
+  color: var(--cor-acao-texto);
+
+  &:hover:not(:disabled) {
+    background: var(--cor-acao-hover);
+  }
+}
+
+.validacao__botao--perigo {
+  border-color: var(--cor-erro);
+  color: var(--cor-erro);
+
+  &:hover:not(:disabled) {
+    background: var(--cor-superficie-suave);
+  }
+}
+
+.validacao__botao--discreto {
+  color: var(--cor-texto-suave);
+}
+
+.validacao__rejeicao {
+  display: grid;
+  gap: var(--espaco-2);
+  margin-top: var(--espaco-4);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--cor-borda);
+
+  label {
+    font-weight: 600;
+  }
+
+  textarea {
+    padding: var(--espaco-3);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-md);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+
+    &:focus-visible {
+      outline: 2px solid var(--cor-acao);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.validacao__ajuda {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.validacao__erro-campo {
+  margin: 0;
+  color: var(--cor-erro);
+  line-height: 1.5;
+}
+
+.validacao__paginacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3) var(--espaco-4);
+  margin-top: var(--espaco-6);
+}

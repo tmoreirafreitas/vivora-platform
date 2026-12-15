@@ -1,0 +1,45 @@
+<div class="publico">
+  <main class="publico__painel">
+    <h1 class="publico__titulo">Perfil público</h1>
+
+    @if (naoEncontrado()) {
+      <div class="publico__aviso" role="status">
+        <h2 class="publico__aviso-titulo">Perfil não encontrado</h2>
+        <p>
+          Este profissional ainda não está visível para pacientes — o cadastro pode estar em
+          validação ou o perfil, incompleto.
+        </p>
+        <p class="publico__acao">
+          <a routerLink="/">Voltar ao início</a>
+        </p>
+      </div>
+    } @else if (indisponivel()) {
+      <div class="alerta" role="alert">
+        Não foi possível carregar este perfil. Verifique sua conexão e tente novamente.
+        <button class="alerta__tentar" type="button" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (perfil()) {
+      <div class="publico__grade">
+        <div class="publico__perfil">
+          <app-cartao-perfil-publico
+            [nome]="perfil()!.nome"
+            [especialidades]="nomesEspecialidades()"
+            [cidade]="perfil()!.local.cidade"
+            [regiao]="perfil()!.local.regiao"
+            [endereco]="perfil()!.local.endereco"
+            [verificado]="true"
+            [expandirLocal]="true"
+          />
+        </div>
+        <app-horarios-livres
+          [profissionalId]="profissionalId()!"
+          [profissionalNome]="perfil()!.nome"
+        />
+      </div>
+    } @else {
+      <p class="publico__carregando" role="status">Carregando perfil…</p>
+    }
+  </main>
+</div>

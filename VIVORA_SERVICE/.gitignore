@@ -1,0 +1,8 @@
+# build de artefatos .NET
+bin/
+obj/
+TestResults/
+coverage*.json
+coverage*.xml
+coverage*.info
+*.cobertura.xml

@@ -1,0 +1,73 @@
+<div class="registro">
+  <main class="registro__painel">
+    <h1 class="registro__titulo">Registro do atendimento</h1>
+
+    @if (sessao.user() && !ehProfissional()) {
+      <div class="registro__aviso" role="status">
+        <h2 class="registro__aviso-titulo">Área do profissional</h2>
+        <p>
+          O registro do atendimento do profissional fica na conta do profissional. Entre
+          com uma conta de profissional para registrar suas consultas realizadas.
+        </p>
+      </div>
+    } @else if (!ehProfissional()) {
+      <p class="registro__carregando" role="status">Carregando o registro…</p>
+    } @else if (carregando()) {
+      <p class="registro__carregando" role="status">Carregando o registro…</p>
+    } @else if (erroTipado()) {
+      <div class="alerta" role="alert">{{ erroTipado() }}</div>
+      <p class="registro__voltar">
+        <a routerLink="/minha-conta/agenda">Voltar para a agenda</a>
+      </p>
+    } @else if (erroRede()) {
+      <div class="alerta" role="alert">
+        Não foi possível carregar o registro. Verifique sua conexão e tente novamente.
+        <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else {
+      <form class="registro__formulario" [formGroup]="formulario" (ngSubmit)="salvar()">
+        <div class="registro__campo">
+          <label class="registro__rotulo" for="conteudo">
+            O que foi avaliado, combinado e conduzido
+          </label>
+          <textarea
+            id="conteudo"
+            class="registro__texto"
+            formControlName="conteudo"
+            rows="8"
+            aria-describedby="conteudo-contador conteudo-erro"
+            [attr.aria-invalid]="formulario.controls.conteudo.invalid && formulario.controls.conteudo.touched"
+          ></textarea>
+          <p id="conteudo-contador" class="registro__contador">
+            {{ caracteres() }} de {{ maximoConteudo }} caracteres
+          </p>
+          @if (formulario.controls.conteudo.hasError('maxlength')) {
+            <p class="registro__erro-campo" role="alert">
+              O registro pode ter no máximo {{ maximoConteudo }} caracteres.
+            </p>
+          }
+          @if (erroCampo()) {
+            <p id="conteudo-erro" class="registro__erro-campo" role="alert">{{ erroCampo() }}</p>
+          }
+        </div>
+
+        @if (erroAcao()) {
+          <p class="registro__erro-acao" role="alert">{{ erroAcao() }}</p>
+        }
+
+        <div class="registro__acoes">
+          <button
+            type="submit"
+            class="registro__botao registro__botao--salvar"
+            [disabled]="salvando() || formulario.invalid"
+          >
+            {{ salvando() ? 'Salvando registro…' : 'Salvar registro' }}
+          </button>
+          <a class="registro__voltar-link" routerLink="/minha-conta/agenda">Voltar para a agenda</a>
+        </div>
+      </form>
+    }
+  </main>
+</div>

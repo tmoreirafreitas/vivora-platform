@@ -1,0 +1,32 @@
+<div class="cadastro">
+  <h1 class="cadastro__titulo">Meu cadastro</h1>
+  <p class="cadastro__intro">
+    Os dados da sua conta no VIVORA.
+  </p>
+
+  @if (sessao.user(); as usuario) {
+    <section class="cadastro__secao" aria-labelledby="cadastro-dados-titulo">
+      <h2 id="cadastro-dados-titulo" class="cadastro__secao-titulo">Dados da conta</h2>
+      <dl class="cadastro__lista">
+        <div class="cadastro__item">
+          <dt>Nome completo</dt>
+          <dd>{{ usuario.nome }}</dd>
+        </div>
+        <div class="cadastro__item">
+          <dt>E-mail</dt>
+          <dd>{{ usuario.email }}</dd>
+        </div>
+        <div class="cadastro__item">
+          <dt>Papel no VIVORA</dt>
+          <dd>{{ rotuloPapel() }}</dd>
+        </div>
+      </dl>
+      <p class="cadastro__nota">
+        Para trocar sua senha, use a recuperação de acesso a partir da tela de
+        entrada — ela envia um link seguro para o seu e-mail.
+      </p>
+    </section>
+  } @else {
+    <p class="cadastro__carregando" role="status">Carregando seus dados…</p>
+  }
+</div>

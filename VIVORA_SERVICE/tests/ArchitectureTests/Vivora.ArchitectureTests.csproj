@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <!-- ADR-0011: teste de arquitetura — ArchUnitNET (TngTech), a capacidade fixada pelo ADR -->
+    <PackageReference Include="TngTech.ArchUnitNET" Version="0.13.5" />
+    <!-- Varredura de IL da regra 7 (ADR-0008): captura = cláusula do handler, lançamento =
+         newobj — o grafo de tipos do ArchUnitNET marca System.Exception em toda state machine
+         async (SetException do compilador). Mesma versão que a cadeia do ArchUnitNET resolve. -->
+    <PackageReference Include="Mono.Cecil" Version="0.11.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Domain/Vivora.Domain.csproj" />
+    <ProjectReference Include="../../src/Application/Vivora.Application.csproj" />
+    <ProjectReference Include="../../src/Infrastructure/Vivora.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Api/Vivora.Api.csproj" />
+  </ItemGroup>
+
+</Project>

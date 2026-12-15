@@ -1,0 +1,32 @@
+<article class="entrada" [class.entrada--pedido]="ehPedido()">
+  <h3 class="entrada__titulo">{{ ehPedido() ? 'Pedido de exames' : 'Registro do atendimento' }}</h3>
+
+  <p class="entrada__autoria">
+    <span class="entrada__autor">{{ item().autorNome }}</span>
+    @if (!ehPedido() && atendimento()) {
+      <span class="entrada__quando">Consulta de {{ atendimento() }}</span>
+    } @else {
+      <span class="entrada__quando">Pedido em {{ criadoEm() }}</span>
+    }
+  </p>
+
+  @if (ehPedido() && atendimento() && mostrarAtendimento()) {
+    <p class="entrada__origem">Pedido no atendimento de {{ atendimento() }}</p>
+  }
+
+  @if (ehPedido()) {
+    <p class="entrada__texto">{{ item().exames }}</p>
+    @if (item().instrucoes) {
+      <div class="entrada__preparo">
+        <p class="entrada__preparo-titulo">Como se preparar</p>
+        <p class="entrada__texto">{{ item().instrucoes }}</p>
+      </div>
+    }
+  } @else {
+    <p class="entrada__texto">{{ item().conteudo }}</p>
+  }
+
+  @if (atualizadoEm()) {
+    <p class="entrada__atualizado">Atualizado em {{ atualizadoEm() }}</p>
+  }
+</article>

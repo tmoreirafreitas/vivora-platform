@@ -1,0 +1,10 @@
+// Ordem fixa definida em identidade-visual.md §5:
+// brand → semantic → components → theme/optimus → base.
+@use 'styles/tokens/brand';
+@use 'styles/tokens/semantic';
+@use 'styles/tokens/components';
+@use 'styles/theme/optimus';
+@use 'styles/base/reset';
+@use 'styles/base/typography';
+@use 'styles/base/forms';
+@use 'styles/base/a11y';

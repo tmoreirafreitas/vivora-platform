@@ -1,0 +1,16 @@
+<div class="portal">
+  <aside class="portal__tinta" aria-label="Apresentação do VIVORA">
+    <a class="portal__marca" routerLink="/" aria-label="VIVORA, página inicial">
+      <span aria-hidden="true">vivora</span><span class="portal__agora" aria-hidden="true"></span>
+    </a>
+    <div class="portal__momento" aria-hidden="true">
+      <span class="portal__hora numeral-hora">14:30</span>
+      <span class="portal__selo">Horário garantido</span>
+    </div>
+    <p class="portal__frase">O horário escolhido é confirmado na hora.</p>
+    <p class="portal__apoio">Sem conflito de horário, sem espera de aprovação.</p>
+  </aside>
+  <main class="portal__painel">
+    <div class="portal__coluna"><ng-content /></div>
+  </main>
+</div>

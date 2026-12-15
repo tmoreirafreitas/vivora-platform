@@ -1,0 +1,79 @@
+<app-auth-portal>
+  <h1>Entrar no VIVORA</h1>
+  <p class="apoio">Acesse sua conta para acompanhar suas consultas.</p>
+
+  @if (indisponivel()) {
+    <div class="alerta" role="alert">
+      Não foi possível conectar ao VIVORA. Verifique sua conexão e tente
+      novamente.
+    </div>
+  } @else if (erroDeFormulario()) {
+    <div class="alerta" role="alert">
+      {{ erroDeFormulario() }}
+      @if (credenciaisRecusadas()) {
+        <p class="alerta__acao">
+          <a routerLink="/recuperar-acesso">Esqueci minha senha</a>
+        </p>
+      }
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <div class="campo">
+      <label class="campo__rotulo" for="acesso-email">E-mail</label>
+      <input
+        id="acesso-email"
+        class="campo__entrada"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        [attr.aria-invalid]="erroExibido('email') ? true : null"
+        [attr.aria-describedby]="erroExibido('email') ? 'acesso-email-erro' : null"
+      />
+      @if (mensagemDeErro('email')) {
+        <p class="campo__erro" id="acesso-email-erro">
+          {{ mensagemDeErro('email') }}
+        </p>
+      }
+    </div>
+
+    <div class="campo">
+      <label class="campo__rotulo" for="acesso-senha">Senha</label>
+      <input
+        id="acesso-senha"
+        class="campo__entrada"
+        type="password"
+        formControlName="senha"
+        autocomplete="current-password"
+        [attr.aria-invalid]="erroExibido('senha') ? true : null"
+        [attr.aria-describedby]="erroExibido('senha') ? 'acesso-senha-erro' : null"
+      />
+      @if (mensagemDeErro('senha')) {
+        <p class="campo__erro" id="acesso-senha-erro">
+          {{ mensagemDeErro('senha') }}
+        </p>
+      }
+    </div>
+
+    <button
+      class="botao botao--primario botao--largo"
+      type="submit"
+      [disabled]="enviando()"
+      [attr.aria-busy]="enviando() ? true : null"
+    >
+      {{ enviando() ? 'Entrando…' : 'Entrar' }}
+    </button>
+  </form>
+
+  <p class="links-de-apoio">
+    <a routerLink="/recuperar-acesso">Esqueci minha senha</a>
+  </p>
+  <p class="links-de-apoio">
+    Ainda não tem conta?
+    <a
+      routerLink="/cadastro/paciente"
+      [queryParams]="retornoCadastro() ? { returnUrl: retornoCadastro() } : {}"
+      >Criar conta de paciente</a
+    >
+  </p>
+</app-auth-portal>

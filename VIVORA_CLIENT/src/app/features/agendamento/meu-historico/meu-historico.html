@@ -1,0 +1,146 @@
+<div class="historico">
+  <main class="historico__painel">
+    <header class="historico__cabecalho">
+      <h1 class="historico__titulo">Histórico de consultas</h1>
+      <p class="historico__intro">
+        Todas as suas consultas, da mais recente à mais antiga. Nas realizadas, você vê o que o
+        profissional registrou no atendimento.
+      </p>
+    </header>
+
+    @if (sessao.user() && !ehPaciente()) {
+      <div class="historico__aviso" role="status">
+        <h2 class="historico__aviso-titulo">Área do paciente</h2>
+        <p>
+          O histórico de consultas fica na conta do paciente. Entre com uma conta de paciente para
+          ver as suas consultas.
+        </p>
+      </div>
+    } @else if (!ehPaciente() || (carregando() && consultas().length === 0 && filtro() === null)) {
+      <p class="historico__estado" role="status">Carregando seu histórico…</p>
+    } @else if (erro() && consultas().length === 0 && filtro() === null) {
+      <div class="alerta" role="alert">
+        Não foi possível carregar seu histórico. Verifique sua conexão e tente novamente.
+        <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (consultas().length === 0 && filtro() === null) {
+      <div class="historico__aviso" role="status">
+        <p>
+          Você ainda não tem consultas. Quando agendar a primeira, ela aparece aqui — e continua
+          aqui depois de realizada.
+        </p>
+        <p class="historico__acao"><a routerLink="/busca">Buscar profissionais</a></p>
+      </div>
+    } @else {
+      <div class="historico__filtros" role="group" aria-label="Filtrar por situação">
+        @for (opcao of filtros; track opcao.rotulo) {
+          <button
+            type="button"
+            [attr.aria-pressed]="filtro() === opcao.valor"
+            [class.historico__filtro--ativo]="filtro() === opcao.valor"
+            (click)="selecionarFiltro(opcao.valor)"
+          >
+            {{ opcao.rotulo }}
+          </button>
+        }
+      </div>
+
+      @if (carregando()) {
+        <p class="historico__estado" role="status">Carregando…</p>
+      } @else if (erro() && consultas().length === 0) {
+        <div class="alerta" role="alert">
+          Não foi possível carregar as consultas desta situação. Verifique sua conexão e tente
+          novamente.
+          <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+            Tentar novamente
+          </button>
+        </div>
+      } @else if (consultas().length === 0) {
+        <p class="historico__vazio" role="status">{{ vazioDoFiltro() }}</p>
+      } @else {
+        @if (futuras().length > 0) {
+          <ul class="historico__lista" aria-label="Próximas consultas">
+            @for (consulta of futuras(); track consulta.id) {
+              <ng-container *ngTemplateOutlet="bilhete; context: { $implicit: consulta }" />
+            }
+          </ul>
+        }
+
+        <div class="historico__hoje" role="separator" aria-label="Hoje">
+          <span class="historico__hoje-rotulo">Hoje, {{ hoje }}</span>
+        </div>
+
+        @if (passadas().length > 0) {
+          <ul class="historico__lista" aria-label="Consultas anteriores">
+            @for (consulta of passadas(); track consulta.id) {
+              <ng-container *ngTemplateOutlet="bilhete; context: { $implicit: consulta }" />
+            }
+          </ul>
+        }
+
+        @if (erro()) {
+          <div class="alerta" role="alert">
+            Não foi possível carregar mais consultas. Verifique sua conexão e tente novamente.
+            <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+              Tentar novamente
+            </button>
+          </div>
+        }
+
+        @if (proximaPagina() !== null) {
+          <button
+            type="button"
+            class="historico__mais"
+            [disabled]="carregandoMais()"
+            (click)="mostrarMais()"
+          >
+            {{ carregandoMais() ? 'Carregando consultas anteriores…' : 'Mostrar consultas anteriores' }}
+          </button>
+        }
+      }
+    }
+  </main>
+</div>
+
+<ng-template #bilhete let-consulta>
+  <li
+    class="consulta"
+    [class.consulta--cancelada]="consulta.status === 'cancelled'"
+    [class.consulta--realizada]="consulta.status === 'completed'"
+  >
+    <span class="consulta__canhoto" aria-hidden="true">
+      <span class="consulta__dia-numero">{{ diaDoMes(consulta) }}</span>
+      <span class="consulta__mes">{{ mesCurto(consulta) }}</span>
+      @if (anoSeOutro(consulta); as ano) {
+        <span class="consulta__ano">{{ ano }}</span>
+      }
+    </span>
+    <span class="consulta__nome">{{ consulta.profissionalNome }}</span>
+    <span class="consulta__quando numeros-tabulares">{{ rotuloConsulta(consulta) }}</span>
+    <span class="consulta__status consulta__status--{{ consulta.status }}">{{
+      rotuloStatus(consulta)
+    }}</span>
+
+    @if (consulta.status === 'completed') {
+      <button
+        type="button"
+        class="consulta__registro-botao"
+        [attr.aria-expanded]="registroAberto(consulta)"
+        [attr.aria-controls]="'registro-' + consulta.id"
+        (click)="alternarRegistro(consulta)"
+      >
+        Ver o que foi registrado
+      </button>
+
+      @if (registroAberto(consulta)) {
+        <app-atendimento-registrado
+          class="consulta__registro"
+          [id]="'registro-' + consulta.id"
+          [consultaId]="consulta.id"
+        />
+      }
+    }
+  </li>
+</ng-template>

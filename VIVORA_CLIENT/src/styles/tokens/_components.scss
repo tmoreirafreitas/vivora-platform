@@ -1,0 +1,23 @@
+// =============================================================================
+// NÍVEL 3 — COMPONENTE (identidade-visual.md §5, §6)
+// Medidas repetidas de interface; componentes consomem este nível junto com
+// o nível 2. Se faltar um token aqui, cria-se o token — não o valor solto.
+// =============================================================================
+
+:root {
+  --altura-controle: 2.75rem; // 44px — alvo de toque mínimo (§6)
+  --raio-controle: var(--raio-md);
+  --raio-card: var(--raio-lg);
+  --raio-painel: var(--raio-xl);
+  --sombra-card: var(--sombra-suave);
+  --sombra-elevado: var(--sombra-media);
+  --sombra-vitrina: var(--sombra-vitrine);
+  --gap-grade: var(--espaco-4);
+  --transicao-rapida: var(--duracao-transicao) ease-out;
+  --altura-cabecalho: 4rem;
+  --largura-conteudo: 76rem; // páginas institucionais e vitrine
+  --largura-paciente: 62rem; // coluna do ambiente do paciente (arejada)
+  --largura-trabalho: 88rem; // área de trabalho do profissional (densa e larga)
+  --largura-trilho: 15.5rem; // trilho lateral do profissional
+  --altura-abas: 4.25rem; // barra de abas inferior (celular)
+}

@@ -1,0 +1,260 @@
+<div class="agenda">
+  <main class="agenda__painel">
+    <h1 class="agenda__titulo">Minha agenda</h1>
+
+    @if (sessao.user() && !ehProfissional()) {
+      <div class="agenda__aviso" role="status">
+        <h2 class="agenda__aviso-titulo">Área do profissional</h2>
+        <p>
+          A agenda do profissional fica na conta do profissional. Entre com uma
+          conta de profissional para ver suas consultas futuras.
+        </p>
+      </div>
+    } @else if (!ehProfissional()) {
+      <p class="agenda__carregando" role="status">Carregando sua agenda…</p>
+    } @else if (carregando() && consultas().length === 0) {
+      <p class="agenda__carregando" role="status">Carregando sua agenda…</p>
+    } @else if (erro() && consultas().length === 0) {
+      <div class="alerta" role="alert">
+        Não foi possível carregar sua agenda. Verifique sua conexão e tente
+        novamente.
+        <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (consultas().length === 0) {
+      <div class="agenda__aviso" role="status">
+        <p>
+          Você ainda não tem consultas futuras na agenda. Quando pacientes
+          agendarem horários, eles aparecem aqui por data.
+        </p>
+        <p class="agenda__acao">
+          <a routerLink="/minha-conta/disponibilidade">Configurar minha disponibilidade</a>
+        </p>
+      </div>
+    } @else {
+      @if (avisoSucesso()) {
+        <p class="agenda__sucesso" role="status">{{ avisoSucesso() }}</p>
+      }
+
+      @if (erroAcao() && !confirmacao()) {
+        <div class="alerta" role="alert">{{ erroAcao() }}</div>
+      }
+
+      <div class="agenda__visao" role="group" aria-label="Visualização da agenda">
+        <button
+          type="button"
+          [attr.aria-pressed]="vista() === 'lista'"
+          [class.agenda__visao--ativa]="vista() === 'lista'"
+          (click)="selecionarVista('lista')"
+        >
+          Lista
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="vista() === 'dia'"
+          [class.agenda__visao--ativa]="vista() === 'dia'"
+          (click)="selecionarVista('dia')"
+        >
+          Dia
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="vista() === 'semana'"
+          [class.agenda__visao--ativa]="vista() === 'semana'"
+          (click)="selecionarVista('semana')"
+        >
+          Semana
+        </button>
+        @if (vista() !== 'lista') {
+          <label class="agenda__data">
+            Data
+            <input
+              pInputText
+              type="date"
+              [value]="dataReferencia()"
+              (input)="aoAlterarData($event)"
+            />
+          </label>
+        }
+      </div>
+
+      <ng-template #linhaConsulta let-consulta="consulta">
+        <li
+          class="consulta-agenda"
+          [class.consulta-agenda--cancelada]="consulta.status === 'cancelled'"
+          [class.consulta-agenda--realizada]="consulta.status === 'completed'"
+        >
+          <span class="consulta-agenda__quando numeros-tabulares">{{ rotuloFaixa(consulta) }}</span>
+          <span class="consulta-agenda__nome">{{ consulta.pacienteNome }}</span>
+          <span
+            class="consulta-agenda__status"
+            [class.consulta-agenda__status--cancelada]="consulta.status === 'cancelled'"
+            [class.consulta-agenda__status--realizada]="consulta.status === 'completed'"
+          >{{ rotuloStatus(consulta) }}</span>
+
+          <div class="consulta-agenda__acoes">
+            @if (consulta.status === 'completed') {
+              <a
+                class="consulta-agenda__link"
+                [attr.aria-label]="'Registro do atendimento de ' + consulta.pacienteNome"
+                [routerLink]="['/minha-conta/agenda', consulta.id, 'registro']"
+              >Registro do atendimento</a>
+            }
+            <a
+              class="consulta-agenda__link"
+              [attr.aria-label]="'Ver prontuário de ' + consulta.pacienteNome"
+              [routerLink]="['/minha-conta/prontuario', consulta.pacienteId]"
+            >Prontuário</a>
+            @if (
+              consulta.status === 'scheduled' &&
+              !confirmacaoDe(consulta, 'cancelar') &&
+              !confirmacaoDe(consulta, 'realizar')
+            ) {
+              <button
+                type="button"
+                class="consulta-agenda__botao"
+                [attr.aria-label]="'Cancelar consulta de ' + consulta.pacienteNome"
+                (click)="pedirCancelamento(consulta)"
+              >
+                Cancelar consulta
+              </button>
+              <button
+                type="button"
+                class="consulta-agenda__botao consulta-agenda__botao--realizar"
+                [attr.aria-label]="'Marcar como realizada a consulta de ' + consulta.pacienteNome"
+                (click)="pedirRealizacao(consulta)"
+              >
+                Marcar como realizada
+              </button>
+            }
+          </div>
+
+          @if (consulta.status === 'scheduled') {
+            @if (confirmacaoDe(consulta, 'cancelar')) {
+              <div class="consulta-agenda__confirmacao">
+                <p>
+                  Cancelar esta consulta? O horário volta a ficar livre
+                  para agendamento.
+                </p>
+                @if (erroAcao()) {
+                  <p class="consulta-agenda__erro-acao" role="alert">{{ erroAcao() }}</p>
+                }
+                <button
+                  type="button"
+                  class="consulta-agenda__botao consulta-agenda__botao--cancelar"
+                  [disabled]="encerrando(consulta)"
+                  (click)="confirmarEncerramento()"
+                >
+                  Sim, cancelar consulta
+                </button>
+                <button
+                  type="button"
+                  class="consulta-agenda__botao"
+                  [disabled]="encerrando(consulta)"
+                  (click)="desistir()"
+                >
+                  Voltar
+                </button>
+              </div>
+            } @else if (confirmacaoDe(consulta, 'realizar')) {
+              <div class="consulta-agenda__confirmacao">
+                <p>Marcar esta consulta como realizada?</p>
+                @if (erroAcao()) {
+                  <p class="consulta-agenda__erro-acao" role="alert">{{ erroAcao() }}</p>
+                }
+                <button
+                  type="button"
+                  class="consulta-agenda__botao consulta-agenda__botao--realizar"
+                  [disabled]="encerrando(consulta)"
+                  (click)="confirmarEncerramento()"
+                >
+                  Sim, marcar como realizada
+                </button>
+                <button
+                  type="button"
+                  class="consulta-agenda__botao"
+                  [disabled]="encerrando(consulta)"
+                  (click)="desistir()"
+                >
+                  Voltar
+                </button>
+              </div>
+            }
+          }
+        </li>
+      </ng-template>
+
+      @switch (vista()) {
+        @case ('dia') {
+          <section class="agenda__dia">
+            <h2 class="agenda__dia-titulo">{{ rotuloDiaSelecionado() }}</h2>
+            <div class="agenda__regua">
+              <app-regua-do-dia [blocos]="blocosDoDia()" [dia]="diaSelecionado()" />
+            </div>
+            @if (consultasDoDia().length === 0) {
+              <p class="agenda__vazio" role="status">Nenhum atendimento neste dia.</p>
+            } @else {
+              <ul class="agenda__lista">
+                @for (consulta of consultasDoDia(); track consulta.id) {
+                  <ng-container [ngTemplateOutlet]="linhaConsulta" [ngTemplateOutletContext]="{ consulta }" />
+                }
+              </ul>
+            }
+          </section>
+        }
+        @case ('semana') {
+          <div class="agenda__semana">
+            @for (dia of diasDaSemana(); track dia.chave) {
+              <section class="agenda__dia-semana">
+                <h2 class="agenda__dia-titulo">{{ dia.rotulo }}</h2>
+                @if (dia.itens.length === 0) {
+                  <p class="agenda__vazio">Sem atendimentos</p>
+                } @else {
+                  <ul class="agenda__lista">
+                    @for (consulta of dia.itens; track consulta.id) {
+                      <ng-container [ngTemplateOutlet]="linhaConsulta" [ngTemplateOutletContext]="{ consulta }" />
+                    }
+                  </ul>
+                }
+              </section>
+            }
+          </div>
+        }
+        @default {
+          @for (grupo of grupos(); track grupo.chave) {
+            <section class="agenda__dia">
+              <h2 class="agenda__dia-titulo">{{ grupo.rotulo }}</h2>
+              <ul class="agenda__lista">
+                @for (consulta of grupo.itens; track consulta.id) {
+                  <ng-container [ngTemplateOutlet]="linhaConsulta" [ngTemplateOutletContext]="{ consulta }" />
+                }
+              </ul>
+            </section>
+          }
+        }
+      }
+
+      @if (erro()) {
+        <div class="alerta" role="alert">
+          Não foi possível carregar mais consultas. Verifique sua conexão e tente
+          novamente.
+          <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+            Tentar novamente
+          </button>
+        </div>
+      }
+
+      @if (proximaPagina() !== null) {
+        <button
+          type="button"
+          class="agenda__mais"
+          [disabled]="carregandoMais()"
+          (click)="mostrarMais()"
+        >
+          {{ carregandoMais() ? 'Carregando mais consultas…' : 'Mostrar mais consultas' }}
+        </button>
+      }
+    }
+  </main>
+</div>

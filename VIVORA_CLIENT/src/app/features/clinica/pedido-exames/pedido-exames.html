@@ -1,0 +1,107 @@
+<div class="pedido">
+  <main class="pedido__painel">
+    <h1 class="pedido__titulo">
+      {{ modoEdicao() ? 'Editar pedido de exames' : 'Novo pedido de exames' }}
+    </h1>
+
+    @if (sessao.user() && !ehProfissional()) {
+      <div class="pedido__aviso" role="status">
+        <h2 class="pedido__aviso-titulo">Área do profissional</h2>
+        <p>
+          O pedido de exames fica na conta do profissional. Entre com uma conta de
+          profissional para pedir exames aos pacientes que você atende.
+        </p>
+      </div>
+    } @else if (!ehProfissional() || carregando()) {
+      <p class="pedido__carregando" role="status">Carregando o pedido…</p>
+    } @else if (erroTipado()) {
+      <div class="alerta" role="alert">{{ erroTipado() }}</div>
+      <p class="pedido__voltar">
+        <a [routerLink]="caminhoProntuario()">Voltar para o prontuário</a>
+      </p>
+    } @else if (erroRede()) {
+      <div class="alerta" role="alert">
+        Não foi possível carregar o pedido. Verifique sua conexão e tente novamente.
+        <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else {
+      <form class="pedido__formulario" [formGroup]="formulario" (ngSubmit)="salvar()">
+        @if (modoEdicao()) {
+          @if (pedidoVinculado()) {
+            <p class="pedido__vinculo">Este pedido está vinculado a um atendimento.</p>
+          }
+        } @else if (atendimento(); as origem) {
+          <div class="pedido__vinculo">
+            <p>Este pedido fica vinculado ao atendimento de {{ origem.faixa }}.</p>
+            <button type="button" class="pedido__desvincular" (click)="desvincular()">
+              Desvincular do atendimento
+            </button>
+          </div>
+        }
+
+        <div class="pedido__folha">
+          <div class="pedido__campo">
+            <label class="pedido__rotulo" for="exames">Exames pedidos</label>
+            <p id="exames-ajuda" class="pedido__ajuda">
+              Escreva um exame por linha, se preferir.
+            </p>
+            <textarea
+              id="exames"
+              class="pedido__texto"
+              formControlName="exames"
+              rows="6"
+              [attr.maxlength]="maximoExames"
+              aria-describedby="exames-ajuda exames-contador exames-erro"
+              [attr.aria-invalid]="!!errosCampo().exames"
+            ></textarea>
+            <p id="exames-contador" class="pedido__contador">
+              {{ caracteresExames() }} de {{ maximoExames }} caracteres
+            </p>
+            @if (errosCampo().exames) {
+              <p id="exames-erro" class="pedido__erro-campo" role="alert">{{ errosCampo().exames }}</p>
+            }
+          </div>
+
+          <div class="pedido__campo pedido__campo--instrucoes">
+            <label class="pedido__rotulo" for="instrucoes">
+              Instruções ao paciente <span class="pedido__opcional">(opcional)</span>
+            </label>
+            <p id="instrucoes-ajuda" class="pedido__ajuda">
+              Preparo, jejum ou outra orientação para fazer os exames.
+            </p>
+            <textarea
+              id="instrucoes"
+              class="pedido__texto"
+              formControlName="instrucoes"
+              rows="4"
+              [attr.maxlength]="maximoInstrucoes"
+              aria-describedby="instrucoes-ajuda instrucoes-contador instrucoes-erro"
+              [attr.aria-invalid]="!!errosCampo().instrucoes"
+            ></textarea>
+            <p id="instrucoes-contador" class="pedido__contador">
+              {{ caracteresInstrucoes() }} de {{ maximoInstrucoes }} caracteres
+            </p>
+            @if (errosCampo().instrucoes) {
+              <p id="instrucoes-erro" class="pedido__erro-campo" role="alert">
+                {{ errosCampo().instrucoes }}
+              </p>
+            }
+          </div>
+        </div>
+
+        @if (erroAcao()) {
+          <p class="pedido__erro-acao" role="alert">{{ erroAcao() }}</p>
+        }
+
+        <div class="pedido__acoes">
+          <button type="submit" class="pedido__botao" [disabled]="salvando()">
+            {{ salvando() ? 'Salvando pedido…' : 'Salvar pedido' }}
+          </button>
+          <a class="pedido__voltar-link" [routerLink]="caminhoProntuario()">Voltar para o prontuário</a>
+        </div>
+      </form>
+    }
+  </main>
+</div>

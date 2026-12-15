@@ -1,0 +1,31 @@
+<figure class="regua">
+  <div class="regua__rolagem" tabindex="0" [attr.aria-label]="resumo()" role="group">
+    <div class="regua__trilha" [style.--intervalos]="horas().length - 1">
+      @for (marca of horas(); track marca.hora) {
+        <span class="regua__hora" [style.left.%]="marca.esquerda" aria-hidden="true">
+          <span class="regua__hora-rotulo numeros-tabulares">{{ marca.hora }}h</span>
+        </span>
+      }
+
+      <ol class="regua__blocos">
+        @for (bloco of posicionados(); track bloco.id) {
+          <li
+            class="regua__bloco"
+            [class.regua__bloco--realizada]="bloco.realizada"
+            [style.left.%]="bloco.esquerda"
+            [style.width.%]="bloco.largura"
+          >
+            <span class="regua__bloco-hora numeros-tabulares">{{ bloco.hora }}</span>
+            <span class="regua__bloco-titulo">{{ bloco.titulo }}</span>
+          </li>
+        }
+      </ol>
+
+      @if (agulha() !== null) {
+        <span class="regua__agora" [style.left.%]="agulha()" aria-hidden="true">
+          <span class="regua__agora-rotulo">agora</span>
+        </span>
+      }
+    </div>
+  </div>
+</figure>

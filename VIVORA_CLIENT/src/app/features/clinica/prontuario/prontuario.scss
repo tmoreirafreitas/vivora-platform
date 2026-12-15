@@ -1,0 +1,240 @@
+// Prontuário do paciente na casca da área autenticada: painel único, registros em ordem
+// cronológica com autor e consulta identificados, e as realizadas sem registro como ação
+// de escrita. Tokens de nível 2/3 apenas.
+
+.prontuario__painel {
+  max-width: var(--largura-conteudo);
+  margin-inline: auto;
+  padding: 0 var(--espaco-4) var(--espaco-8);
+}
+
+.prontuario__titulo {
+  margin: 0 0 var(--espaco-5);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h1);
+}
+
+.prontuario__carregando,
+.prontuario__vazio {
+  color: var(--cor-texto-suave);
+}
+
+.prontuario__aviso {
+  max-width: 34rem;
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-aviso);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  line-height: 1.6;
+}
+
+.prontuario__aviso p {
+  margin: 0;
+}
+
+.prontuario__acao {
+  margin-top: var(--espaco-3);
+}
+
+.prontuario__acao a {
+  color: var(--cor-acao);
+  font-weight: 600;
+}
+
+.alerta__tentar {
+  margin-inline-start: var(--espaco-2);
+  text-decoration: underline;
+}
+
+.prontuario__secao {
+  max-width: 44rem;
+  margin-bottom: var(--espaco-6);
+}
+
+.prontuario__secao-titulo {
+  margin: 0 0 var(--espaco-3);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+  color: var(--cor-texto-suave);
+}
+
+.prontuario__busca {
+  display: grid;
+  gap: var(--espaco-2);
+  max-width: 28rem;
+  margin-bottom: var(--espaco-5);
+
+  label {
+    font-weight: 600;
+    color: var(--cor-texto);
+  }
+
+  input {
+    min-height: var(--altura-controle);
+    padding: var(--espaco-2) var(--espaco-3);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-md);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-family: inherit;
+    font-size: var(--fonte-texto-corpo);
+  }
+}
+
+.prontuario__busca-ajuda {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+}
+
+// Timeline clínica: a linha vertical e os marcos ligam os registros em
+// ordem cronológica; cada registro mantém a própria superfície de leitura.
+.prontuario__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--espaco-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: var(--espaco-2);
+    bottom: var(--espaco-2);
+    left: 0.45rem;
+    width: 2px;
+    background: var(--cor-borda);
+  }
+}
+
+.registro-prontuario {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 1.35rem;
+    left: calc(-1 * var(--espaco-5) + 0.2rem);
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: var(--raio-pill);
+    background: var(--cor-acao);
+    border: 2px solid var(--cor-superficie);
+  }
+}
+
+// Pedido de exames na mesma timeline: o marco vazado (anel na cor da ação) distingue
+// o que foi pedido para investigar do registro do que foi feito (marco cheio).
+.registro-prontuario--pedido::before {
+  background: var(--cor-superficie);
+  border-color: var(--cor-acao);
+  box-shadow: 0 0 0 2px var(--cor-superficie);
+}
+
+.registro-prontuario__instrucoes {
+  margin-top: var(--espaco-3);
+  padding-inline-start: var(--espaco-3);
+  border-inline-start: 2px solid var(--cor-borda);
+}
+
+.registro-prontuario__instrucoes-rotulo {
+  display: block;
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+}
+
+.registro-prontuario__instrucoes .registro-prontuario__conteudo {
+  margin-top: var(--espaco-1);
+}
+
+.prontuario__novo-pedido {
+  margin: calc(-1 * var(--espaco-3)) 0 var(--espaco-5);
+}
+
+.prontuario__novo-pedido-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--cor-acao);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  color: var(--cor-acao);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.registro-prontuario,
+.consulta-sem-registro {
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+}
+
+.registro-prontuario__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-1) var(--espaco-3);
+}
+
+.registro-prontuario__autor {
+  font-family: var(--fonte-familia-titulo);
+  font-weight: 600;
+}
+
+.registro-prontuario__consulta,
+.consulta-sem-registro__quando {
+  color: var(--cor-texto-suave);
+}
+
+.registro-prontuario__conteudo {
+  margin: var(--espaco-2) 0 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.registro-prontuario__acoes,
+.consulta-sem-registro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+}
+
+.registro-prontuario__acoes {
+  margin-top: var(--espaco-3);
+}
+
+.registro-prontuario__link,
+.consulta-sem-registro__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--cor-acao);
+  font-weight: 600;
+}
+
+.prontuario__mais {
+  min-height: 2.75rem;
+  margin-top: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+// HU-015: o pedido vinculado diz de qual atendimento nasceu.
+.registro-prontuario__origem {
+  margin: var(--espaco-1) 0 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+}

@@ -1,0 +1,283 @@
+<div class="consultas">
+  <main class="consultas__painel">
+    <h1 class="consultas__titulo">Minhas consultas</h1>
+
+    @if (sessao.user() && !ehPaciente()) {
+      <div class="consultas__aviso" role="status">
+        <h2 class="consultas__aviso-titulo">Área do paciente</h2>
+        <p>
+          As consultas do paciente ficam na conta do paciente. Entre com uma conta de paciente para
+          ver suas consultas agendadas.
+        </p>
+      </div>
+    } @else if (!ehPaciente()) {
+      <p class="consultas__carregando" role="status">Carregando suas consultas…</p>
+    } @else if (carregando() && consultas().length === 0) {
+      <p class="consultas__carregando" role="status">Carregando suas consultas…</p>
+    } @else if (erro() && consultas().length === 0) {
+      <div class="alerta" role="alert">
+        Não foi possível carregar suas consultas. Verifique sua conexão e tente novamente.
+        <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (consultas().length === 0) {
+      <div class="consultas__aviso" role="status">
+        <p>
+          Você ainda não tem consultas agendadas. Que tal buscar um profissional e marcar a
+          primeira?
+        </p>
+        <p class="consultas__acao">
+          <a routerLink="/busca">Buscar profissionais</a>
+        </p>
+      </div>
+    } @else {
+      @if (avisoSucesso()) {
+        <p class="consultas__sucesso" role="status">{{ avisoSucesso() }}</p>
+      }
+
+      @if (erroAcao() && !cancelamentoPendenteId() && !slotSelecionado()) {
+        <div class="alerta" role="alert">{{ erroAcao() }}</div>
+      }
+
+      <div class="consultas__filtros" role="group" aria-label="Filtrar por situação">
+        <button
+          type="button"
+          [attr.aria-pressed]="filtro() === 'todas'"
+          [class.consultas__filtro--ativo]="filtro() === 'todas'"
+          (click)="selecionarFiltro('todas')"
+        >
+          Todas ({{ consultas().length }})
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="filtro() === 'scheduled'"
+          [class.consultas__filtro--ativo]="filtro() === 'scheduled'"
+          (click)="selecionarFiltro('scheduled')"
+        >
+          Agendadas ({{ totalAgendadas() }})
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="filtro() === 'cancelled'"
+          [class.consultas__filtro--ativo]="filtro() === 'cancelled'"
+          (click)="selecionarFiltro('cancelled')"
+        >
+          Canceladas ({{ totalCanceladas() }})
+        </button>
+      </div>
+
+      @if (consultasVisiveis().length === 0) {
+        <p class="consultas__vazio" role="status">
+          @if (filtro() === 'cancelled') {
+            Nenhuma consulta cancelada por aqui.
+          } @else {
+            Nenhuma consulta agendada por aqui.
+          }
+        </p>
+      }
+
+      <ul class="consultas__lista">
+        @for (consulta of consultasVisiveis(); track consulta.id) {
+          <li class="consulta" [class.consulta--cancelada]="consulta.status === 'cancelled'">
+            <span class="consulta__canhoto" aria-hidden="true">
+              <span class="consulta__dia-numero">{{ diaDoMes(consulta) }}</span>
+              <span class="consulta__mes">{{ mesCurto(consulta) }}</span>
+            </span>
+            <span class="consulta__nome">{{ consulta.profissionalNome }}</span>
+            <span class="consulta__quando numeros-tabulares">{{ rotuloConsulta(consulta) }}</span>
+            <span
+              class="consulta__status"
+              [class.consulta__status--cancelada]="consulta.status === 'cancelled'"
+              >{{ rotuloStatus(consulta) }}</span
+            >
+
+            <button
+              type="button"
+              class="consulta__detalhes-botao"
+              [attr.aria-expanded]="detalhesAbertos(consulta)"
+              [attr.aria-label]="'Ver detalhes da consulta com ' + consulta.profissionalNome"
+              (click)="alternarDetalhes(consulta)"
+            >
+              {{ detalhesAbertos(consulta) ? 'Ocultar detalhes' : 'Ver detalhes' }}
+            </button>
+
+            @if (detalhesAbertos(consulta)) {
+              <div class="consulta__detalhes">
+                <p>Profissional: {{ consulta.profissionalNome }}</p>
+                <p>Data e horário: {{ rotuloConsulta(consulta) }}</p>
+                <p>Duração: {{ rotuloDuracao(consulta) }}</p>
+                <p>Situação: {{ rotuloStatus(consulta) }}</p>
+              </div>
+            }
+
+            @if (consulta.status === 'scheduled') {
+              @if (cancelamentoPendenteId() === consulta.id) {
+                <div class="consulta__confirmacao">
+                  <p>Cancelar esta consulta? O horário volta a ficar livre para agendamento.</p>
+                  @if (erroAcao()) {
+                    <p class="consulta__erro-acao" role="alert">{{ erroAcao() }}</p>
+                  }
+                  <button
+                    type="button"
+                    class="consulta__botao consulta__botao--cancelar"
+                    [disabled]="emAcao(consulta)"
+                    (click)="confirmarCancelamento()"
+                  >
+                    Sim, cancelar consulta
+                  </button>
+                  <button
+                    type="button"
+                    class="consulta__botao"
+                    [disabled]="emAcao(consulta)"
+                    (click)="desistirCancelamento()"
+                  >
+                    Voltar
+                  </button>
+                </div>
+              } @else if (remarcando(consulta)) {
+                <div
+                  class="consulta__remarcacao"
+                  [attr.aria-label]="'Remarcar consulta com ' + consulta.profissionalNome"
+                >
+                  <div class="consulta__remarcacao-topo">
+                    <h3 class="consulta__remarcacao-titulo">Escolha o novo horário</h3>
+                    <button
+                      type="button"
+                      class="consulta__fechar"
+                      [attr.aria-label]="
+                        'Fechar remarcação da consulta com ' + consulta.profissionalNome
+                      "
+                      [disabled]="emAcao(consulta)"
+                      (click)="fecharRemarcacao()"
+                    >
+                      Fechar
+                    </button>
+                  </div>
+
+                  @if (carregandoLivres() && horariosLivres().length === 0) {
+                    <p class="consulta__livres-estado" role="status">Carregando horários livres…</p>
+                  } @else if (erroLivres() && horariosLivres().length === 0) {
+                    <div class="alerta" role="alert">
+                      Não foi possível carregar os horários livres. Verifique sua conexão e tente
+                      novamente.
+                      <button
+                        type="button"
+                        class="alerta__tentar"
+                        (click)="tentarNovamenteLivres()"
+                      >
+                        Tentar novamente
+                      </button>
+                    </div>
+                  } @else if (horariosLivres().length === 0) {
+                    <p class="consulta__livres-estado" role="status">
+                      Nenhum horário livre encontrado para remarcar. Volte mais tarde ou fale com o
+                      profissional.
+                    </p>
+                  } @else {
+                    <div class="consulta__grade" role="group" aria-label="Horários livres">
+                      @for (horario of horariosLivres(); track horario.inicio) {
+                        <button
+                          type="button"
+                          class="consulta__horario"
+                          [class.consulta__horario--selecionado]="slotEstaSelecionado(horario)"
+                          [attr.aria-pressed]="slotEstaSelecionado(horario)"
+                          [disabled]="emAcao(consulta)"
+                          (click)="escolherHorario(horario)"
+                        >
+                          {{ rotuloHorarioLivre(horario) }}
+                        </button>
+                      }
+                    </div>
+
+                    @if (proximaPaginaLivres() !== null) {
+                      <button
+                        type="button"
+                        class="consulta__mais-livres"
+                        [disabled]="carregandoMaisLivres()"
+                        (click)="mostrarMaisLivres()"
+                      >
+                        {{
+                          carregandoMaisLivres()
+                            ? 'Carregando mais horários…'
+                            : 'Mostrar mais horários'
+                        }}
+                      </button>
+                    }
+                  }
+
+                  @if (slotSelecionado()) {
+                    <div class="consulta__confirmacao-remarcacao">
+                      <p>
+                        Remarcar para {{ rotuloHorarioLivre(slotSelecionado()!) }}? O horário atual
+                        volta a ficar livre.
+                      </p>
+                      @if (erroAcao()) {
+                        <p class="consulta__erro-acao" role="alert">{{ erroAcao() }}</p>
+                      }
+                      <button
+                        type="button"
+                        class="consulta__botao consulta__botao--remarcar"
+                        [disabled]="emAcao(consulta)"
+                        (click)="confirmarRemarcacao()"
+                      >
+                        Remarcar consulta
+                      </button>
+                      <button
+                        type="button"
+                        class="consulta__botao"
+                        [disabled]="emAcao(consulta)"
+                        (click)="desistirEscolha()"
+                      >
+                        Voltar
+                      </button>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="consulta__acoes">
+                  <button
+                    type="button"
+                    class="consulta__botao consulta__botao--cancelar"
+                    [attr.aria-label]="'Cancelar consulta com ' + consulta.profissionalNome"
+                    (click)="pedirCancelamento(consulta)"
+                  >
+                    Cancelar consulta
+                  </button>
+                  <button
+                    type="button"
+                    class="consulta__botao consulta__botao--remarcar"
+                    [attr.aria-label]="'Remarcar consulta com ' + consulta.profissionalNome"
+                    (click)="abrirRemarcacao(consulta)"
+                  >
+                    Remarcar consulta
+                  </button>
+                </div>
+              }
+            }
+          </li>
+        }
+      </ul>
+
+      @if (erro()) {
+        <div class="alerta" role="alert">
+          Não foi possível carregar mais consultas. Verifique sua conexão e tente novamente.
+          <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+            Tentar novamente
+          </button>
+        </div>
+      }
+
+      @if (proximaPagina() !== null) {
+        <button
+          type="button"
+          class="consultas__mais"
+          [disabled]="carregandoMais()"
+          (click)="mostrarMais()"
+        >
+          {{ carregandoMais() ? 'Carregando mais consultas…' : 'Mostrar mais consultas' }}
+        </button>
+      }
+    }
+  </main>
+</div>

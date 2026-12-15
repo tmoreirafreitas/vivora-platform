@@ -1,0 +1,232 @@
+// "Meus pacientes" na casca de trabalho do profissional: um rol único (uma superfície,
+// linhas divididas), não cartões soltos — a lista é para varrer com os olhos e abrir.
+// O único destaque é a linha do "hoje", no âmbar do "agora" da identidade, que separa
+// quem tem consulta marcada de quem já foi atendido. Tokens de nível 2/3 apenas.
+
+.pacientes {
+  max-width: 44rem;
+  margin-inline: auto;
+  padding: 0 var(--espaco-4) var(--espaco-8);
+}
+
+.pacientes__titulo {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h1);
+}
+
+.pacientes__apoio {
+  max-width: 36rem;
+  margin: 0 0 var(--espaco-5);
+  color: var(--cor-texto-suave);
+  line-height: 1.6;
+}
+
+.pacientes__busca {
+  display: grid;
+  gap: var(--espaco-2);
+  max-width: 24rem;
+  margin-bottom: var(--espaco-5);
+
+  label {
+    font-weight: 600;
+    color: var(--cor-texto);
+  }
+
+  input {
+    min-height: var(--altura-controle);
+    padding: var(--espaco-2) var(--espaco-3);
+    border: 1px solid var(--cor-borda-controle);
+    border-radius: var(--raio-controle);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-family: inherit;
+    font-size: var(--fonte-texto-corpo);
+  }
+}
+
+.pacientes__estado,
+.pacientes__total {
+  margin: 0 0 var(--espaco-3);
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+}
+
+.pacientes__aviso,
+.pacientes__vazio {
+  max-width: 34rem;
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  background: var(--cor-superficie);
+  line-height: 1.6;
+
+  p {
+    margin: 0;
+  }
+}
+
+.pacientes__aviso {
+  border-left: 4px solid var(--cor-aviso);
+}
+
+.pacientes__aviso-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.pacientes__agenda,
+.pacientes__limpar {
+  display: inline-block;
+  margin-top: var(--espaco-3);
+  color: var(--cor-acao);
+  font-weight: 600;
+}
+
+.pacientes__limpar {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.alerta__tentar {
+  margin-inline-start: var(--espaco-2);
+  text-decoration: underline;
+}
+
+// O rol: uma superfície, linhas separadas por fio. A linha inteira é alvo do link do
+// nome (pseudo-elemento esticado), sem transformar data e contagem em texto de link.
+.rol {
+  list-style: none;
+  margin: 0 0 var(--espaco-5);
+  padding: 0;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  background: var(--cor-superficie);
+  overflow: hidden;
+}
+
+.rol__linha {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-1);
+  padding: var(--espaco-4);
+
+  & + & {
+    border-top: 1px solid var(--cor-borda);
+  }
+
+  &:hover {
+    background: var(--cor-superficie-suave);
+  }
+}
+
+.rol__nome {
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+  font-weight: 600;
+  color: var(--cor-texto);
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    outline: 3px solid var(--cor-destaque-foco);
+    outline-offset: -3px;
+  }
+}
+
+.rol__linha:hover .rol__nome {
+  color: var(--cor-acao);
+}
+
+.rol__consulta,
+.rol__registros {
+  font-size: var(--fonte-texto-apoio);
+  color: var(--cor-texto-suave);
+}
+
+.rol__linha--marcada .rol__consulta {
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+// A linha do "hoje": o fio âmbar atravessa o rol onde a ordem temporal cruza o presente.
+.rol__hoje {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: var(--espaco-2) var(--espaco-4);
+  background: var(--cor-agora-suave);
+  color: var(--cor-texto);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+
+  &::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: var(--cor-agora);
+  }
+}
+
+.pacientes__mais {
+  min-height: var(--altura-controle);
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-controle);
+  background: var(--cor-superficie);
+  color: var(--cor-acao);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+}
+
+// Do tablet para cima, a data sobe para a coluna da direita: nome e contagem à esquerda,
+// o marco temporal alinhado à direita — a ordem do rol fica legível de relance.
+@media (min-width: 40rem) {
+  .rol__linha {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--espaco-5);
+  }
+
+  .rol__consulta {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    text-align: end;
+  }
+
+  .rol__registros {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rol__linha,
+  .rol__nome {
+    transition:
+      background-color var(--transicao-rapida),
+      color var(--transicao-rapida);
+  }
+}

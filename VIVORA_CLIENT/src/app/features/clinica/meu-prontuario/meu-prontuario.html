@@ -1,0 +1,71 @@
+<div class="meu-prontuario">
+  <main class="meu-prontuario__painel">
+    <header class="meu-prontuario__cabecalho">
+      <h1 class="meu-prontuario__titulo">Meu prontuário</h1>
+      <p class="meu-prontuario__intro">
+        Tudo o que os profissionais que atendem você registraram, do mais recente ao mais antigo.
+        O texto aparece exatamente como foi escrito.
+      </p>
+    </header>
+
+    @if (sessao.user() && !ehPaciente()) {
+      <div class="meu-prontuario__aviso" role="status">
+        <h2 class="meu-prontuario__aviso-titulo">Área do paciente</h2>
+        <p>
+          O prontuário pessoal fica na conta do paciente. Entre com uma conta de paciente para ler
+          o seu.
+        </p>
+      </div>
+    } @else if (!ehPaciente() || (carregando() && itens().length === 0)) {
+      <p class="meu-prontuario__estado" role="status">Carregando seu prontuário…</p>
+    } @else if (erro() && itens().length === 0) {
+      <div class="alerta" role="alert">
+        Não foi possível carregar seu prontuário. Verifique sua conexão e tente novamente.
+        <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (itens().length === 0) {
+      <div class="meu-prontuario__aviso" role="status">
+        <p>
+          Seu prontuário ainda está vazio. Depois de uma consulta, o registro do atendimento e os
+          pedidos de exames feitos pelo profissional aparecem aqui.
+        </p>
+      </div>
+    } @else {
+      @for (mes of meses(); track mes.rotulo) {
+        <section class="mes" [attr.aria-labelledby]="'mes-' + $index">
+          <h2 class="mes__titulo" [id]="'mes-' + $index">{{ mes.rotulo }}</h2>
+          <ol class="mes__linha">
+            @for (item of mes.itens; track item.id) {
+              <li class="mes__marco" [class.mes__marco--pedido]="item.tipo === 'pedido-exames'">
+                <app-entrada-prontuario [item]="item" />
+              </li>
+            }
+          </ol>
+        </section>
+      }
+
+      @if (erro()) {
+        <div class="alerta" role="alert">
+          Não foi possível carregar os registros anteriores. Verifique sua conexão e tente
+          novamente.
+          <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+            Tentar novamente
+          </button>
+        </div>
+      }
+
+      @if (proximaPagina() !== null) {
+        <button
+          type="button"
+          class="meu-prontuario__mais"
+          [disabled]="carregando()"
+          (click)="mostrarMais()"
+        >
+          {{ carregando() ? 'Carregando registros anteriores…' : 'Mostrar registros anteriores' }}
+        </button>
+      }
+    }
+  </main>
+</div>

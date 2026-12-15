@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    ADR-0016: segredos do dev no host (chave de assinatura, connection string, semente do
+    admin) vivem no store de user secrets do projeto, nunca no repositório (SEG-C01). O
+    identificador abaixo é público e não é credencial; os valores ficam fora do checkout.
+  -->
+  <PropertyGroup>
+    <UserSecretsId>88de2681-9edb-463f-964a-568dde352884</UserSecretsId>
+  </PropertyGroup>
+
+  <!--
+    ADR-0002: Api depende de Application/Domain; Infrastructure é referenciada apenas para o
+    registro de implementações no ponto de entrada (composition root em Program.cs).
+    Contratos OpenAPI (Microsoft.AspNetCore.OpenApi) + UI Scalar, conforme stack aprovada em D2.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../Application/Vivora.Application.csproj" />
+    <ProjectReference Include="../Domain/Vivora.Domain.csproj" />
+    <ProjectReference Include="../Infrastructure/Vivora.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+    <PackageReference Include="Scalar.AspNetCore" Version="3.4.4" />
+    <!-- ADR-0002 (stack D2): FluentValidation na borda; a ponte para o Result canônico
+         (ADR-0008 regra 4) vive em Errors/ValidationBridge — validação não cria canal paralelo. -->
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <!-- ADR-0007 D11 / SEG-A04: validação do access JWT (assinatura, exp, iss, aud; alg: none
+         rejeitado) na borda HTTP — versão alinhada à stack 10.0.16 do repositório. -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+  </ItemGroup>
+
+</Project>

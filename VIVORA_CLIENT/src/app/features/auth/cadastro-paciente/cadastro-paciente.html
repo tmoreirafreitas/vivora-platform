@@ -1,0 +1,105 @@
+<app-auth-portal>
+  <h1>Cadastro de paciente</h1>
+  <p class="apoio">
+    Crie sua conta para buscar profissionais e agendar consultas.
+  </p>
+
+  @if (indisponivel()) {
+    <div class="alerta" role="alert">
+      Não foi possível conectar ao VIVORA. Verifique sua conexão e tente
+      novamente.
+    </div>
+  } @else if (erroDeFormulario()) {
+    <div class="alerta" role="alert">
+      {{ erroDeFormulario() }}
+      @if (emailEmUso()) {
+        <p class="alerta__acao">
+          <a
+            routerLink="/acesso"
+            [queryParams]="retornoAcesso() ? { returnUrl: retornoAcesso() } : {}"
+            >Entrar na conta existente</a
+          >
+        </p>
+      }
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <div class="campo">
+      <label class="campo__rotulo" for="cadastro-nome">Nome completo</label>
+      <input
+        id="cadastro-nome"
+        class="campo__entrada"
+        type="text"
+        formControlName="nome"
+        autocomplete="name"
+        [attr.aria-invalid]="erroExibido('nome') ? true : null"
+        [attr.aria-describedby]="erroExibido('nome') ? 'cadastro-nome-erro' : null"
+      />
+      @if (mensagemDeErro('nome')) {
+        <p class="campo__erro" id="cadastro-nome-erro">
+          {{ mensagemDeErro('nome') }}
+        </p>
+      }
+    </div>
+
+    <div class="campo">
+      <label class="campo__rotulo" for="cadastro-email">E-mail</label>
+      <input
+        id="cadastro-email"
+        class="campo__entrada"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        [attr.aria-invalid]="erroExibido('email') ? true : null"
+        [attr.aria-describedby]="erroExibido('email') ? 'cadastro-email-erro' : null"
+      />
+      @if (mensagemDeErro('email')) {
+        <p class="campo__erro" id="cadastro-email-erro">
+          {{ mensagemDeErro('email') }}
+        </p>
+      }
+    </div>
+
+    <div class="campo">
+      <label class="campo__rotulo" for="cadastro-senha">Senha</label>
+      <input
+        id="cadastro-senha"
+        class="campo__entrada"
+        type="password"
+        formControlName="senha"
+        autocomplete="new-password"
+        [attr.aria-invalid]="erroExibido('senha') ? true : null"
+        [attr.aria-describedby]="
+          erroExibido('senha') ? 'cadastro-senha-dica cadastro-senha-erro' : 'cadastro-senha-dica'
+        "
+      />
+      <p class="campo__dica" id="cadastro-senha-dica">
+        Mínimo de 10 caracteres.
+      </p>
+      @if (mensagemDeErro('senha')) {
+        <p class="campo__erro" id="cadastro-senha-erro">
+          {{ mensagemDeErro('senha') }}
+        </p>
+      }
+    </div>
+
+    <button
+      class="botao botao--primario botao--largo"
+      type="submit"
+      [disabled]="enviando()"
+      [attr.aria-busy]="enviando() ? true : null"
+    >
+      {{ enviando() ? 'Criando…' : 'Criar minha conta' }}
+    </button>
+  </form>
+
+  <p class="links-de-apoio">
+    Já tem conta?
+    <a
+      routerLink="/acesso"
+      [queryParams]="retornoAcesso() ? { returnUrl: retornoAcesso() } : {}"
+      >Entrar</a
+    >
+  </p>
+</app-auth-portal>

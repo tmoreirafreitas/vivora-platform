@@ -1,0 +1,66 @@
+// Perfil público — duas colunas em tela larga: o perfil fica fixo à esquerda
+// enquanto a reserva (horários livres) rola à direita. Tokens 2/3 apenas.
+
+.publico__titulo {
+  margin: 0 0 var(--espaco-5);
+  color: var(--cor-texto-suave);
+  font-family: var(--fonte-familia-texto);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.publico__grade {
+  display: grid;
+  gap: var(--espaco-5);
+}
+
+@media (min-width: 64rem) {
+  .publico__grade {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: var(--espaco-6);
+  }
+
+  .publico__perfil {
+    position: sticky;
+    top: calc(var(--altura-cabecalho) + var(--espaco-5));
+  }
+}
+
+.publico__carregando {
+  color: var(--cor-texto-suave);
+}
+
+.publico__aviso {
+  max-width: 34rem;
+  padding: var(--espaco-4);
+  border: 1px dashed var(--cor-borda-controle);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+  line-height: 1.6;
+}
+
+.publico__aviso-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.publico__aviso p {
+  margin: 0;
+}
+
+.publico__acao {
+  margin-top: var(--espaco-3);
+}
+
+.publico__acao a {
+  color: var(--cor-acao);
+  font-weight: 600;
+}
+
+.alerta__tentar {
+  margin-inline-start: var(--espaco-2);
+  text-decoration: underline;
+}

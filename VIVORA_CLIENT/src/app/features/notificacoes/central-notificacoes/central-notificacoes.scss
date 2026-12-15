@@ -1,0 +1,191 @@
+// Central na casca da área autenticada: uma caixa de entrada num painel único,
+// mensagens separadas por fio. Não lida nunca é só cor: fundo menta, ponto e o
+// selo textual "Não lida". Tokens de nível 2/3 apenas.
+
+.central__painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--espaco-4);
+  max-width: 48rem;
+}
+
+.central__titulo {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  letter-spacing: -0.03em;
+}
+
+.central__carregando {
+  color: var(--cor-texto-suave);
+}
+
+.central__aviso {
+  max-width: 34rem;
+  padding: var(--espaco-5);
+  border: 1px dashed var(--cor-borda-controle);
+  border-radius: var(--raio-card);
+  line-height: 1.6;
+}
+
+.central__aviso-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.central__aviso p {
+  margin: 0;
+}
+
+.central__acao {
+  margin-top: var(--espaco-3) !important;
+}
+
+.central__acao a {
+  color: var(--cor-acao);
+  font-weight: 600;
+}
+
+.central__sucesso {
+  margin: 0;
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-controle);
+  background: var(--cor-sucesso-suave);
+  font-weight: 600;
+}
+
+.central__painel > .alerta,
+.central__lista {
+  justify-self: stretch;
+}
+
+.central__marcar-todas {
+  min-height: 2.5rem;
+  padding: 0 var(--espaco-4);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  color: var(--cor-acao-ativa);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: var(--cor-acao);
+  }
+}
+
+.central__marcar-todas:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.central__lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+  list-style: none;
+}
+
+.mensagem {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--espaco-1) var(--espaco-3);
+  padding: var(--espaco-4) var(--espaco-5);
+
+  & + & {
+    border-top: 1px solid var(--cor-borda);
+  }
+}
+
+.mensagem--nao-lida {
+  background: color-mix(in srgb, var(--cor-superficie-suave) 55%, var(--cor-superficie));
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--espaco-4) + 0.55rem);
+    left: var(--espaco-2);
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--cor-acao);
+  }
+}
+
+.mensagem__titulo {
+  font-family: var(--fonte-familia-titulo);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.mensagem__quando {
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+  font-variant-numeric: tabular-nums;
+}
+
+.mensagem__estado {
+  margin-inline-start: auto;
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.mensagem__estado--nao-lida {
+  padding: 1px var(--espaco-2);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  color: var(--cor-acao-ativa);
+}
+
+.mensagem__corpo {
+  flex-basis: 100%;
+  max-width: 38rem;
+  margin: 0;
+  color: var(--cor-texto);
+  line-height: 1.6;
+}
+
+.mensagem__botao {
+  min-height: 2.25rem;
+  margin-top: var(--espaco-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-acao);
+  font: inherit;
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mensagem__botao:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.central__mais {
+  min-height: 2.5rem;
+  padding: 0 var(--espaco-4);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.alerta__tentar {
+  margin-inline-start: var(--espaco-2);
+  text-decoration: underline;
+}

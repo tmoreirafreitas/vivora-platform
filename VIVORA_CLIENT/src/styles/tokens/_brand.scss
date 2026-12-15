@@ -1,0 +1,159 @@
+// =============================================================================
+// NÍVEL 1 — MARCA (identidade-visual.md §2, §4, §5)
+// Direção "Hora marcada" (repaginação de identidade, 2026-12-11): o horário é
+// a matéria do produto — numerais grandes, régua do dia e um único acento
+// quente (âmbar) reservado ao "agora". O petróleo #0F766E é preservado como
+// âncora da marca (Premissa XI [I] — identidade aprovada como referência).
+// Proibido componentes consumirem este nível: só os níveis 2 e 3.
+// =============================================================================
+
+// Paleta (§2). Contrastes verificados em §3.
+$cor-primaria: #0f766e; // petróleo — ação e identidade (preservado)
+$cor-primaria-hover: #115e59;
+$cor-primaria-ativa: #134e4a;
+$cor-destaque: #14b8a6; // turquesa — anel de foco/detalhe (NUNCA texto sobre claro)
+$cor-menta: #dcefe9; // menta-névoa — superfície suave
+$cor-menta-forte: #b9e3d8; // menta mais densa — bloco de consulta na régua
+$cor-porcelana: #f3f6f4; // fundo da aplicação (frio, levemente esverdeado)
+$cor-branco: #ffffff;
+$cor-tinta: #102a27; // tinta — texto principal e trilho do profissional
+$cor-tinta-profunda: #0a1d1b; // profundidade da tinta
+$cor-tinta-elevada: #1a3b37; // item em hover sobre o trilho de tinta
+$cor-borda: #d3ddd9; // hairline de cartão/campo
+$cor-borda-forte: #7f928c; // borda de controle — ≈3,3:1 sobre branco, ≈3,0:1 sobre porcelana (WCAG 1.4.11)
+$cor-texto-suave: #4a5d59; // metadados — ≈6,9:1 sobre branco, ≈6,3:1 sobre porcelana
+$cor-neblina: #a8bcb6; // texto suave sobre tinta — ≈7,6:1
+$cor-ambar: #e8a33d; // âmbar-agora — SÓ gráfico (agulha, marcador de hoje); texto apenas sobre tinta (≈7,4:1)
+$cor-ambar-suave: #fbecd2; // fundo do marcador "hoje"
+
+// Vidro / brilho herdados (landing e portal usam a tinta como superfície escura).
+$cor-vidro-escuro: rgba(10, 29, 27, 0.92);
+$cor-vidro-claro: rgba(255, 255, 255, 0.86);
+$cor-borda-sobre-escura: rgba(243, 246, 244, 0.14);
+$cor-brilho-destaque: rgba(20, 184, 166, 0.26);
+$cor-brilho-destaque-fraco: rgba(20, 184, 166, 0.1);
+
+// Feedback (§2), AA verificado sobre branco/porcelana.
+$cor-erro: #b42318;
+$cor-erro-suave: #fdecea;
+$cor-sucesso: #15803d;
+$cor-sucesso-suave: #e6f4ea;
+$cor-aviso: #a15c07;
+$cor-aviso-suave: #fdf1dc;
+
+// Escalas do kit (Optimus). $cor-primaria = teal.700.
+$escala-primaria: (
+  50: #f0fdfa,
+  100: #ccfbf1,
+  200: #99f6e4,
+  300: #5eead4,
+  400: #2dd4bf,
+  500: #14b8a6,
+  600: #0d9488,
+  700: #0f766e,
+  800: #115e59,
+  900: #134e4a,
+  950: #042f2e,
+);
+// Neutros esverdeados — a mesma família da tinta/porcelana.
+$escala-neutra: (
+  0: #ffffff,
+  50: #f3f6f4,
+  100: #e9efec,
+  200: #d3ddd9,
+  300: #bccac5,
+  400: #a8bcb6,
+  500: #6f8580,
+  600: #4a5d59,
+  700: #33463f,
+  800: #1a3b37,
+  900: #102a27,
+  950: #0a1d1b,
+);
+
+// Tipografia (§4): Bricolage Grotesque (títulos e numerais de horário) +
+// Instrument Sans (interface e texto). Variáveis, self-hosted (@fontsource-variable).
+$familia-titulo: 'Bricolage Grotesque Variable', 'Instrument Sans Variable', system-ui, sans-serif;
+$familia-texto: 'Instrument Sans Variable', system-ui, sans-serif;
+
+// Escala (§4): base 16px, razão 1.25 (terça maior) — apoio nunca < 13px.
+$tamanho-display: 2.5rem; // 40px
+$tamanho-h1: 1.875rem; // 30px
+$tamanho-h2: 1.375rem; // 22px
+$tamanho-h3: 1.0625rem; // 17px
+$tamanho-corpo: 1rem;
+$tamanho-apoio: 0.8125rem; // 13px
+$tamanho-titulo-hero: clamp(2.5rem, 6.4vw, 4.5rem); // 40→72px
+$tamanho-titulo-secao: clamp(1.75rem, 3.6vw, 2.5rem); // 28→40px
+$tamanho-numeral: clamp(3rem, 9vw, 5.5rem); // horário do bilhete (48→88px)
+
+$sombra-suave: 0 1px 2px rgba(16, 42, 39, 0.06);
+$sombra-media: 0 12px 32px -12px rgba(16, 42, 39, 0.22), 0 2px 6px rgba(16, 42, 39, 0.06);
+$sombra-vitrine: 0 32px 64px -24px rgba(10, 29, 27, 0.45);
+
+$duracao-transicao: 160ms;
+$duracao-entrada: 600ms;
+
+:root {
+  --marca-cor-primaria: #{$cor-primaria};
+  --marca-cor-primaria-hover: #{$cor-primaria-hover};
+  --marca-cor-primaria-ativa: #{$cor-primaria-ativa};
+  --marca-cor-destaque: #{$cor-destaque};
+  --marca-cor-menta: #{$cor-menta};
+  --marca-cor-menta-forte: #{$cor-menta-forte};
+  --marca-cor-porcelana: #{$cor-porcelana};
+  --marca-cor-branco: #{$cor-branco};
+  --marca-cor-tinta: #{$cor-tinta};
+  --marca-cor-tinta-profunda: #{$cor-tinta-profunda};
+  --marca-cor-tinta-elevada: #{$cor-tinta-elevada};
+  --marca-cor-borda: #{$cor-borda};
+  --marca-cor-borda-forte: #{$cor-borda-forte};
+  --marca-cor-texto-suave: #{$cor-texto-suave};
+  --marca-cor-neblina: #{$cor-neblina};
+  --marca-cor-ambar: #{$cor-ambar};
+  --marca-cor-ambar-suave: #{$cor-ambar-suave};
+  --marca-cor-vidro-escuro: #{$cor-vidro-escuro};
+  --marca-cor-vidro-claro: #{$cor-vidro-claro};
+  --marca-cor-borda-sobre-escura: #{$cor-borda-sobre-escura};
+  --marca-cor-brilho-destaque: #{$cor-brilho-destaque};
+  --marca-cor-brilho-destaque-fraco: #{$cor-brilho-destaque-fraco};
+  --marca-cor-erro: #{$cor-erro};
+  --marca-cor-erro-suave: #{$cor-erro-suave};
+  --marca-cor-sucesso: #{$cor-sucesso};
+  --marca-cor-sucesso-suave: #{$cor-sucesso-suave};
+  --marca-cor-aviso: #{$cor-aviso};
+  --marca-cor-aviso-suave: #{$cor-aviso-suave};
+
+  --fonte-familia-titulo: #{$familia-titulo};
+  --fonte-familia-texto: #{$familia-texto};
+  --fonte-titulo-display: #{$tamanho-display};
+  --fonte-titulo-h1: #{$tamanho-h1};
+  --fonte-titulo-h2: #{$tamanho-h2};
+  --fonte-titulo-h3: #{$tamanho-h3};
+  --fonte-titulo-hero: #{$tamanho-titulo-hero};
+  --fonte-titulo-secao: #{$tamanho-titulo-secao};
+  --fonte-numeral: #{$tamanho-numeral};
+  --fonte-texto-corpo: #{$tamanho-corpo};
+  --fonte-texto-apoio: #{$tamanho-apoio};
+
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-5: 1.5rem;
+  --espaco-6: 2rem;
+  --espaco-7: 3rem;
+  --espaco-8: 4.5rem;
+
+  // Raios por hierarquia (não um só para tudo): controle < cartão < painel.
+  --raio-sm: 6px;
+  --raio-md: 10px;
+  --raio-lg: 18px;
+  --raio-xl: 28px;
+  --raio-pill: 999px;
+  --sombra-suave: #{$sombra-suave};
+  --sombra-media: #{$sombra-media};
+  --sombra-vitrine: #{$sombra-vitrine};
+  --duracao-transicao: #{$duracao-transicao};
+  --duracao-entrada: #{$duracao-entrada};
+}

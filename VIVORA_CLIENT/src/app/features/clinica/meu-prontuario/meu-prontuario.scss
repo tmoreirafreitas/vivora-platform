@@ -1,0 +1,135 @@
+// Prontuário do paciente: um caderno lido do presente para trás. Os meses são
+// os capítulos (Bricolage, grandes, à esquerda); dentro de cada um, o fio da
+// linha do tempo liga as entradas — marco cheio para o registro do que foi
+// feito, anel para o pedido do que investigar (mesma linguagem do prontuário
+// do profissional). Sem caixas: o texto clínico é o conteúdo da página.
+
+.meu-prontuario__painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-5);
+  max-width: 52rem;
+}
+
+.meu-prontuario__cabecalho {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.meu-prontuario__titulo {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  letter-spacing: -0.03em;
+}
+
+.meu-prontuario__intro {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--cor-texto-suave);
+  line-height: 1.6;
+}
+
+.meu-prontuario__estado {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}
+
+.meu-prontuario__aviso {
+  max-width: 34rem;
+  padding: var(--espaco-5);
+  border: 1px dashed var(--cor-borda-controle);
+  border-radius: var(--raio-card);
+  background: var(--cor-superficie);
+  line-height: 1.6;
+
+  p {
+    margin: 0;
+  }
+}
+
+.meu-prontuario__aviso-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.mes {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.mes__titulo {
+  margin: 0;
+  font-family: var(--fonte-familia-titulo);
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.mes__linha {
+  position: relative;
+  display: grid;
+  gap: var(--espaco-6);
+  margin: 0;
+  padding: 0 0 0 var(--espaco-6);
+  list-style: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0.6rem;
+    bottom: 0.6rem;
+    left: 0.45rem;
+    width: 2px;
+    background: var(--cor-borda);
+  }
+}
+
+.mes__marco {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0.4rem;
+    left: calc(-1 * var(--espaco-6) + 0.2rem);
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 2px solid var(--cor-fundo);
+    border-radius: var(--raio-pill);
+    background: var(--cor-acao);
+  }
+}
+
+.mes__marco--pedido::before {
+  border-color: var(--cor-acao);
+  background: var(--cor-fundo);
+  box-shadow: 0 0 0 2px var(--cor-fundo);
+}
+
+.meu-prontuario__mais {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0 var(--espaco-5);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+}
+
+@media (max-width: 30rem) {
+  .mes__linha {
+    padding-left: var(--espaco-5);
+  }
+
+  .mes__marco::before {
+    left: calc(-1 * var(--espaco-5) + 0.2rem);
+  }
+}

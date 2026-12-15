@@ -1,0 +1,124 @@
+// Registro do atendimento na casca da área autenticada: painel único, o texto livre como
+// ação principal e o salvar nomeando o resultado. Tokens de nível 2/3 apenas.
+
+.registro__painel {
+  max-width: var(--largura-conteudo);
+  margin-inline: auto;
+  padding: 0 var(--espaco-4) var(--espaco-8);
+}
+
+.registro__titulo {
+  margin: 0 0 var(--espaco-5);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h1);
+}
+
+.registro__carregando {
+  color: var(--cor-texto-suave);
+}
+
+.registro__aviso {
+  max-width: 34rem;
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-aviso);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  line-height: 1.6;
+}
+
+.registro__aviso-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.registro__aviso p {
+  margin: 0;
+}
+
+.registro__voltar {
+  margin-top: var(--espaco-4);
+}
+
+.registro__voltar a,
+.registro__voltar-link {
+  color: var(--cor-acao);
+  font-weight: 600;
+}
+
+.alerta__tentar {
+  margin-inline-start: var(--espaco-2);
+  text-decoration: underline;
+}
+
+.registro__formulario {
+  max-width: 44rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.registro__campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.registro__rotulo {
+  font-family: var(--fonte-familia-titulo);
+  font-weight: 600;
+}
+
+.registro__texto {
+  width: 100%;
+  min-height: 10rem;
+  padding: var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  font: inherit;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.registro__contador {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+}
+
+.registro__erro-campo,
+.registro__erro-acao {
+  margin: 0;
+  color: var(--cor-erro);
+  font-weight: 600;
+}
+
+.registro__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.registro__botao {
+  min-height: 2.75rem;
+  padding: var(--espaco-2) var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.registro__botao--salvar {
+  border-color: var(--cor-acao);
+  color: var(--cor-acao);
+}
+
+.registro__botao:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

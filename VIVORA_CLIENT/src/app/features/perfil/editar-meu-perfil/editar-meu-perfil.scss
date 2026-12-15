@@ -1,0 +1,118 @@
+// Tela autenticada do perfil na casca de minha-conta: cabeçalho fixo, painel
+// de conteúdo e controles globais de formulário. Formulário e prévia lado a
+// lado quando a largura comporta; empilham no estreito.
+
+.perfil__painel {
+  max-width: var(--largura-conteudo);
+  margin-inline: auto;
+  padding: 0 var(--espaco-4) var(--espaco-8);
+}
+
+.perfil__titulo {
+  margin: 0 0 var(--espaco-5);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h1);
+}
+
+.perfil__carregando {
+  color: var(--cor-texto-suave);
+}
+
+.perfil__situacao,
+.perfil__aviso {
+  max-width: 34rem;
+  margin: 0 0 var(--espaco-5);
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-aviso);
+  border-radius: var(--raio-md);
+  background: var(--cor-superficie);
+  line-height: 1.6;
+}
+
+.perfil__situacao-titulo,
+.perfil__aviso-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.perfil__situacao p,
+.perfil__aviso p {
+  margin: 0;
+}
+
+.perfil__acao {
+  margin-top: var(--espaco-3) !important;
+}
+
+.perfil__acao a {
+  color: var(--cor-acao);
+  font-weight: 600;
+}
+
+.perfil__grade {
+  display: grid;
+  gap: var(--espaco-7);
+}
+
+@media (min-width: 56rem) {
+  .perfil__grade {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.perfil__secao {
+  font-family: var(--fonte-familia-titulo);
+  font-size: var(--fonte-titulo-h3);
+  margin: var(--espaco-6) 0 var(--espaco-4);
+}
+
+.perfil__previa .perfil__secao {
+  margin-top: 0;
+}
+
+.botao--largo {
+  width: 100%;
+}
+
+.alerta__tentar {
+  margin-inline-start: var(--espaco-2);
+  text-decoration: underline;
+}
+
+// Escolha de especialidades: o mesmo padrão de toque do cadastro (alvo ≥ 44px).
+.especialidades {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espaco-1);
+}
+
+@media (min-width: 40rem) {
+  .especialidades {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.especialidade {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-3);
+  min-height: 2.75rem;
+  padding: var(--espaco-2) var(--espaco-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  cursor: pointer;
+}
+
+.especialidade input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.especialidade input:focus-visible {
+  outline: 2px solid var(--cor-destaque-foco);
+  outline-offset: 2px;
+}

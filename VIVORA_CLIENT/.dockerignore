@@ -1,0 +1,12 @@
+# VIVORA — contexto de build da SPA (ADR-0016): só fonte e config de build entram na imagem.
+# `docker/` fica de fora do ignore porque o Dockerfile copia o nginx.conf dele.
+**/node_modules/
+dist/
+.angular/
+coverage/
+tools/
+.vscode/
+.git/
+.env
+.env.local
+*.spec.ts

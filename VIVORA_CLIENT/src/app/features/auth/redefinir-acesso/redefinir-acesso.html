@@ -1,0 +1,88 @@
+<app-auth-portal>
+  @if (definida()) {
+    <h1>Pronto</h1>
+    <div class="alerta alerta--sucesso" role="status">
+      Nova senha definida. Use-a para entrar no VIVORA.
+    </div>
+    <p class="links-de-apoio">
+      <a routerLink="/acesso">Entrar no VIVORA</a>
+    </p>
+  } @else {
+    <h1>Definir nova senha</h1>
+    <p class="apoio">
+      Crie uma senha forte para a sua conta. Depois, entre com ela.
+    </p>
+
+    @if (indisponivel()) {
+      <div class="alerta" role="alert">
+        Não foi possível conectar ao VIVORA. Verifique sua conexão e tente
+        novamente.
+      </div>
+    } @else if (erroDeFormulario()) {
+      <div class="alerta" role="alert">
+        {{ erroDeFormulario() }}
+        @if (tokenInvalido()) {
+          <p class="alerta__acao">
+            <a routerLink="/recuperar-acesso">Solicitar novo link</a>
+          </p>
+        }
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+      <div class="campo">
+        <label class="campo__rotulo" for="redefinicao-email">E-mail</label>
+        <input
+          id="redefinicao-email"
+          class="campo__entrada"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          [attr.aria-invalid]="erroExibido('email') ? true : null"
+          [attr.aria-describedby]="
+            erroExibido('email') ? 'redefinicao-email-erro' : null
+          "
+        />
+        @if (mensagemDeErro('email')) {
+          <p class="campo__erro" id="redefinicao-email-erro">
+            {{ mensagemDeErro('email') }}
+          </p>
+        }
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="redefinicao-senha">Nova senha</label>
+        <input
+          id="redefinicao-senha"
+          class="campo__entrada"
+          type="password"
+          formControlName="senha"
+          autocomplete="new-password"
+          [attr.aria-invalid]="erroExibido('senha') ? true : null"
+          [attr.aria-describedby]="
+            erroExibido('senha')
+              ? 'redefinicao-senha-dica redefinicao-senha-erro'
+              : 'redefinicao-senha-dica'
+          "
+        />
+        <p class="campo__dica" id="redefinicao-senha-dica">
+          Mínimo de 10 caracteres.
+        </p>
+        @if (mensagemDeErro('senha')) {
+          <p class="campo__erro" id="redefinicao-senha-erro">
+            {{ mensagemDeErro('senha') }}
+          </p>
+        }
+      </div>
+
+      <button
+        class="botao botao--primario botao--largo"
+        type="submit"
+        [disabled]="salvando()"
+        [attr.aria-busy]="salvando() ? true : null"
+      >
+        {{ salvando() ? 'Salvando…' : 'Salvar nova senha' }}
+      </button>
+    </form>
+  }
+</app-auth-portal>

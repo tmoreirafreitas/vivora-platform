@@ -1,0 +1,9 @@
+<solution version="1.0">
+  <project Path="src\Domain\Vivora.Domain.csproj" />
+  <project Path="src\Application\Vivora.Application.csproj" />
+  <project Path="src\Infrastructure\Vivora.Infrastructure.csproj" />
+  <project Path="src\Api\Vivora.Api.csproj" />
+  <project Path="tests\UnitTests\Vivora.UnitTests.csproj" />
+  <project Path="tests\IntegrationTests\Vivora.IntegrationTests.csproj" />
+  <project Path="tests\ArchitectureTests\Vivora.ArchitectureTests.csproj" />
+</solution>

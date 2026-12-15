@@ -1,0 +1,45 @@
+// O que foi registrado numa consulta realizada, aberto dentro do bilhete do
+// histórico: um recuo de leitura com fio na cor da ação, sem caixa nova.
+
+:host {
+  display: block;
+}
+
+.atendimento {
+  display: grid;
+  gap: var(--espaco-4);
+  padding: var(--espaco-4) 0 var(--espaco-1) var(--espaco-4);
+  border-inline-start: 2px solid var(--cor-acao);
+}
+
+.atendimento__itens {
+  display: grid;
+  gap: var(--espaco-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atendimento__estado {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--cor-texto-suave);
+  line-height: 1.6;
+}
+
+.atendimento__mais {
+  justify-self: start;
+  min-height: 2.5rem;
+  padding: 0 var(--espaco-4);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+}

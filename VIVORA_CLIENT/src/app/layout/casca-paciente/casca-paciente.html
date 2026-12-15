@@ -1,0 +1,45 @@
+<div class="paciente">
+  <a class="paciente__pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="paciente__barra">
+    <div class="paciente__barra-interna">
+      <a class="marca" routerLink="/minha-conta" aria-label="VIVORA">
+        <span aria-hidden="true">vivora</span><span class="marca__agora" aria-hidden="true"></span>
+      </a>
+
+      <nav class="abas" aria-label="Navegação do paciente">
+        @for (item of itens; track item.rota) {
+          <a
+            class="aba"
+            [routerLink]="item.rota"
+            routerLinkActive="aba--ativa"
+            [routerLinkActiveOptions]="{ exact: !!item.exato }"
+            ariaCurrentWhenActive="page"
+            [attr.aria-label]="item.rotulo"
+            [attr.title]="item.rotulo"
+          >
+            <app-icone [nome]="item.icone" />
+            <span class="aba__curto" aria-hidden="true">{{ item.curto }}</span>
+          </a>
+        }
+      </nav>
+
+      <div class="usuario">
+        <span class="usuario__avatar" aria-hidden="true">{{ inicial() }}</span>
+        <span class="usuario__nome">{{ nome() }}</span>
+        <button
+          class="usuario__sair"
+          type="button"
+          aria-label="Sair da conta"
+          (click)="sair.emit()"
+        >
+          <app-icone nome="sair" />
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="paciente__conteudo" id="conteudo">
+    <ng-content />
+  </div>
+</div>

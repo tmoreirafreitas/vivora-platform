@@ -1,0 +1,108 @@
+<div class="central">
+  <main class="central__painel">
+    <h1 class="central__titulo">Central de notificações</h1>
+
+    @if (sessao.user() && !temCentral()) {
+      <div class="central__aviso" role="status">
+        <h2 class="central__aviso-titulo">Área do paciente e do profissional</h2>
+        <p>
+          A central de notificações guarda os avisos de agendamento do paciente e do
+          profissional. Entre com uma conta de paciente ou de profissional para ver as suas
+          mensagens.
+        </p>
+      </div>
+    } @else if (!temCentral()) {
+      <p class="central__carregando" role="status">Carregando suas mensagens…</p>
+    } @else if (carregando() && notificacoes().length === 0) {
+      <p class="central__carregando" role="status">Carregando suas mensagens…</p>
+    } @else if (erro() && notificacoes().length === 0) {
+      <div class="alerta" role="alert">
+        Não foi possível carregar suas mensagens. Verifique sua conexão e tente novamente.
+        <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (notificacoes().length === 0) {
+      <div class="central__aviso" role="status">
+        <p>
+          Você ainda não tem mensagens. Confirmações, lembretes e avisos das suas consultas
+          aparecem aqui quando acontecem.
+        </p>
+        <p class="central__acao">
+          <a routerLink="/minha-conta">Voltar para a minha conta</a>
+        </p>
+      </div>
+    } @else {
+      @if (avisoSucesso()) {
+        <p class="central__sucesso" role="status">{{ avisoSucesso() }}</p>
+      }
+
+      @if (erroAcao()) {
+        <div class="alerta" role="alert">{{ erroAcao() }}</div>
+      }
+
+      @if (naoLidas() > 0) {
+        <button
+          type="button"
+          class="central__marcar-todas"
+          [disabled]="marcandoTodas() || marcandoId() !== null"
+          (click)="marcarTodasComoLidas()"
+        >
+          {{ marcandoTodas() ? 'Marcando como lidas…' : 'Marcar todas como lidas' }}
+        </button>
+      }
+
+      <ul class="central__lista">
+        @for (notificacao of notificacoes(); track notificacao.id) {
+          <li
+            class="mensagem"
+            [class.mensagem--nao-lida]="!notificacao.lida"
+          >
+            <span class="mensagem__titulo">{{ notificacao.titulo }}</span>
+            <span class="mensagem__quando">{{ rotuloQuando(notificacao) }}</span>
+            <span
+              class="mensagem__estado"
+              [class.mensagem__estado--nao-lida]="!notificacao.lida"
+            >{{ notificacao.lida ? 'Lida' : 'Não lida' }}</span>
+
+            @if (notificacao.corpo) {
+              <p class="mensagem__corpo">{{ notificacao.corpo }}</p>
+            }
+
+            @if (!notificacao.lida) {
+              <button
+                type="button"
+                class="mensagem__botao"
+                [attr.aria-label]="'Marcar como lida: ' + notificacao.titulo"
+                [disabled]="emMarcacao(notificacao) || marcandoTodas()"
+                (click)="marcarComoLida(notificacao)"
+              >
+                {{ emMarcacao(notificacao) ? 'Marcando como lida…' : 'Marcar como lida' }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (erro()) {
+        <div class="alerta" role="alert">
+          Não foi possível carregar mais mensagens. Verifique sua conexão e tente novamente.
+          <button type="button" class="alerta__tentar" (click)="tentarNovamente()">
+            Tentar novamente
+          </button>
+        </div>
+      }
+
+      @if (proximaPagina() !== null) {
+        <button
+          type="button"
+          class="central__mais"
+          [disabled]="carregandoMais()"
+          (click)="mostrarMais()"
+        >
+          {{ carregandoMais() ? 'Carregando mais mensagens…' : 'Mostrar mais mensagens' }}
+        </button>
+      }
+    }
+  </main>
+</div>

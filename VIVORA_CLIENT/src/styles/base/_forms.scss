@@ -1,0 +1,164 @@
+// =============================================================================
+// FORMULÁRIOS (base) — classes compartilhadas pelas telas de autenticação.
+// Direção "Portal sereno" (Fase 5): rótulo acima, erro abaixo do campo com
+// vínculo programático (aria-describedby), botões que nomeiam o resultado,
+// alvo de toque de 44px. Só tokens de nível 2/3.
+// =============================================================================
+
+.campo {
+  display: grid;
+  gap: var(--espaco-1);
+  margin-bottom: var(--espaco-4);
+}
+
+.campo__rotulo {
+  font-weight: 600;
+}
+
+.campo__entrada {
+  min-height: var(--altura-controle);
+  padding: 0 var(--espaco-3);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-controle);
+  font: inherit;
+
+  &:hover {
+    border-color: var(--cor-texto-suave);
+  }
+  transition:
+    border-color var(--transicao-rapida),
+    box-shadow var(--transicao-rapida);
+
+  &:focus-visible {
+    outline: 2px solid var(--cor-destaque-foco);
+    outline-offset: 1px;
+    border-color: var(--cor-destaque-foco);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--cor-erro);
+  }
+}
+
+.campo__dica {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+}
+
+.campo__erro {
+  margin: 0;
+  color: var(--cor-erro);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+}
+
+.campo__erro::before {
+  // Cor nunca é o único canal: o marcador textual antecede a mensagem.
+  content: 'Corrija: ';
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+.alerta {
+  margin: 0 0 var(--espaco-4);
+  padding: var(--espaco-3) var(--espaco-4);
+  border: 1px solid color-mix(in srgb, var(--cor-erro) 28%, transparent);
+  border-radius: var(--raio-controle);
+  background: var(--cor-erro-suave);
+  color: var(--cor-texto);
+  line-height: 1.5;
+}
+
+.alerta--sucesso {
+  border-color: color-mix(in srgb, var(--cor-sucesso) 28%, transparent);
+  background: var(--cor-sucesso-suave);
+}
+
+.alerta__tentar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  margin-left: var(--espaco-2);
+  padding: 0 var(--espaco-3);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font-weight: 600;
+  font-size: var(--fonte-texto-apoio);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--cor-acao);
+    color: var(--cor-acao);
+  }
+}
+
+.alerta a {
+  color: var(--cor-acao);
+  font-weight: 600;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  min-height: var(--altura-controle);
+  padding: 0 var(--espaco-5);
+  border: 1px solid transparent;
+  border-radius: var(--raio-pill);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transicao-rapida),
+    border-color var(--transicao-rapida),
+    box-shadow var(--transicao-rapida);
+}
+
+.botao--primario {
+  background: var(--cor-acao);
+  color: var(--cor-acao-texto);
+
+  &:hover:not(:disabled) {
+    background: var(--cor-acao-hover);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--cor-acao-ativa);
+  }
+}
+
+.botao--contorno {
+  background: var(--cor-superficie);
+  color: var(--cor-acao);
+  border-color: var(--cor-borda-controle);
+
+  &:hover:not(:disabled) {
+    border-color: var(--cor-acao);
+  }
+}
+
+.botao:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.botao:focus-visible {
+  outline: 2px solid var(--cor-destaque-foco);
+  outline-offset: 2px;
+}
+
+.links-de-apoio {
+  margin: var(--espaco-4) 0 0;
+  color: var(--cor-texto-suave);
+
+  a {
+    color: var(--cor-acao);
+    font-weight: 600;
+  }
+}

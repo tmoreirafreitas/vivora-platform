@@ -1,0 +1,197 @@
+<div class="perfil">
+  <main class="perfil__painel">
+    <h1 class="perfil__titulo">Meu perfil público</h1>
+
+    @if (!ehProfissional()) {
+      @if (sessao.user()) {
+        <div class="perfil__aviso" role="status">
+          <h2 class="perfil__aviso-titulo">Área do profissional</h2>
+          <p>
+            O perfil público é do profissional de saúde. Sua conta de paciente
+            não tem perfil público para configurar.
+          </p>
+          <p class="perfil__acao">
+            <a routerLink="/minha-conta">Voltar para Minha conta</a>
+          </p>
+        </div>
+      } @else {
+        <p class="perfil__carregando" role="status">Carregando…</p>
+      }
+    } @else if (carregandoPerfil()) {
+      <p class="perfil__carregando" role="status">Carregando seu perfil…</p>
+    } @else if (erroCarregamento()) {
+      <div class="alerta" role="alert">
+        Não foi possível carregar seu perfil. Verifique sua conexão e tente
+        novamente.
+        <button class="alerta__tentar" type="button" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else {
+      @if (situacao()) {
+        <div class="perfil__situacao" role="status">
+          <h2 class="perfil__situacao-titulo">{{ situacao()!.titulo }}</h2>
+          <p>{{ situacao()!.texto }}</p>
+        </div>
+      }
+
+      @if (indisponivel()) {
+        <div class="alerta" role="alert">
+          Não foi possível salvar seu perfil. Verifique sua conexão e tente
+          novamente.
+        </div>
+      } @else if (erroDeFormulario()) {
+        <div class="alerta" role="alert">{{ erroDeFormulario() }}</div>
+      }
+
+      @if (salvo()) {
+        <div class="alerta alerta--sucesso" role="status">
+          Perfil salvo.
+          @if (servidor()?.publicado) {
+            Suas alterações já estão visíveis para pacientes na busca.
+          }
+        </div>
+      }
+
+      <div class="perfil__grade">
+        <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+          <h2 class="perfil__secao">Especialidades que você atende</h2>
+
+          <div class="campo">
+            <span class="campo__rotulo" id="perfil-especialidades-rotulo">
+              Especialidades do catálogo
+            </span>
+
+            @if (especialidades() === null) {
+              <p class="campo__dica">Carregando especialidades…</p>
+            } @else if (catalogoFalhou()) {
+              <div class="alerta" role="alert">
+                Não foi possível carregar as especialidades.
+                <button
+                  class="alerta__tentar"
+                  type="button"
+                  (click)="carregarEspecialidades()"
+                >
+                  Tentar novamente
+                </button>
+              </div>
+            } @else if (especialidades()!.length === 0) {
+              <p class="campo__dica">
+                Nenhuma especialidade disponível no momento. Tente novamente
+                mais tarde.
+              </p>
+            } @else {
+              <div
+                class="especialidades"
+                role="group"
+                aria-labelledby="perfil-especialidades-rotulo"
+                [attr.aria-describedby]="
+                  erroExibido('especialidades')
+                    ? 'perfil-especialidades-erro'
+                    : null
+                "
+              >
+                @for (especialidade of especialidades()!; track especialidade.id) {
+                  <label class="especialidade">
+                    <input
+                      type="checkbox"
+                      [checked]="selecionada(especialidade.id)"
+                      (change)="alternarEspecialidade(especialidade.id, $event)"
+                    />
+                    <span>{{ especialidade.nome }}</span>
+                  </label>
+                }
+              </div>
+            }
+
+            @if (mensagemDeErro('especialidades')) {
+              <p class="campo__erro" id="perfil-especialidades-erro">
+                {{ mensagemDeErro('especialidades') }}
+              </p>
+            }
+          </div>
+
+          <h2 class="perfil__secao">Local de atendimento</h2>
+          <p class="campo__dica">
+            Um único local, presencial. A cidade é o principal refinamento da
+            busca dos pacientes.
+          </p>
+
+          <div class="campo">
+            <label class="campo__rotulo" for="perfil-cidade">Cidade</label>
+            <input
+              id="perfil-cidade"
+              class="campo__entrada"
+              type="text"
+              formControlName="cidade"
+              [attr.aria-invalid]="erroExibido('cidade') ? true : null"
+              [attr.aria-describedby]="
+                erroExibido('cidade') ? 'perfil-cidade-erro' : null
+              "
+            />
+            @if (mensagemDeErro('cidade')) {
+              <p class="campo__erro" id="perfil-cidade-erro">
+                {{ mensagemDeErro('cidade') }}
+              </p>
+            }
+          </div>
+
+          <div class="campo">
+            <label class="campo__rotulo" for="perfil-regiao">
+              Região (opcional)
+            </label>
+            <input
+              id="perfil-regiao"
+              class="campo__entrada"
+              type="text"
+              formControlName="regiao"
+              placeholder="Ex.: Centro"
+            />
+          </div>
+
+          <div class="campo">
+            <label class="campo__rotulo" for="perfil-endereco">
+              Endereço (opcional)
+            </label>
+            <input
+              id="perfil-endereco"
+              class="campo__entrada"
+              type="text"
+              formControlName="endereco"
+              placeholder="Como aparece no seu perfil público"
+            />
+          </div>
+
+          <button
+            class="botao botao--primario botao--largo"
+            type="submit"
+            [disabled]="enviando() || especialidades() === null"
+            [attr.aria-busy]="enviando() ? true : null"
+          >
+            {{ enviando() ? 'Salvando…' : 'Salvar perfil' }}
+          </button>
+        </form>
+
+        <section class="perfil__previa" aria-labelledby="perfil-previa-titulo">
+          <h2 class="perfil__secao" id="perfil-previa-titulo">
+            Como os pacientes veem
+          </h2>
+          <p class="campo__dica">
+            @if (servidor()?.publicado) {
+              É assim que seu perfil aparece para os pacientes.
+            } @else {
+              Prévia com os dados atuais — ainda não está no ar para pacientes.
+            }
+          </p>
+          <app-cartao-perfil-publico
+            [nome]="servidor()?.nome ?? ''"
+            [especialidades]="nomesEspecialidadesPrevia()"
+            [cidade]="cidadePrevia()"
+            [regiao]="regiaoPrevia()"
+            [endereco]="enderecoPrevia()"
+          />
+        </section>
+      </div>
+    }
+  </main>
+</div>

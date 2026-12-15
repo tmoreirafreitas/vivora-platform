@@ -1,0 +1,44 @@
+// =============================================================================
+// NÍVEL 2 — SEMÂNTICA (identidade-visual.md §2, §5)
+// Contrato de uso: a cor só aparece na tela pelo papel que ocupa. Componentes
+// de feature consomem EXCLUSIVAMENTE estas variáveis (ou as do nível 3).
+// =============================================================================
+
+:root {
+  --cor-acao: var(--marca-cor-primaria);
+  --cor-acao-hover: var(--marca-cor-primaria-hover);
+  --cor-acao-ativa: var(--marca-cor-primaria-ativa);
+  --cor-acao-texto: var(--marca-cor-branco);
+  --cor-fundo: var(--marca-cor-porcelana);
+  --cor-superficie: var(--marca-cor-branco);
+  --cor-superficie-suave: var(--marca-cor-menta);
+  --cor-superficie-marcada: var(--marca-cor-menta-forte); // bloco ocupado na régua do dia
+  --cor-texto: var(--marca-cor-tinta);
+  --cor-texto-suave: var(--marca-cor-texto-suave);
+  --cor-destaque-foco: var(--marca-cor-destaque);
+  --cor-borda: var(--marca-cor-borda);
+  --cor-borda-controle: var(--marca-cor-borda-forte);
+  --cor-erro: var(--marca-cor-erro);
+  --cor-erro-suave: var(--marca-cor-erro-suave);
+  --cor-sucesso: var(--marca-cor-sucesso);
+  --cor-sucesso-suave: var(--marca-cor-sucesso-suave);
+  --cor-aviso: var(--marca-cor-aviso);
+  --cor-aviso-suave: var(--marca-cor-aviso-suave);
+
+  // "Agora" — o único acento quente; gráfico (agulha da régua, marcador de hoje).
+  --cor-agora: var(--marca-cor-ambar);
+  --cor-agora-suave: var(--marca-cor-ambar-suave);
+
+  // Superfícies escuras em tinta (trilho do profissional, hero e portal).
+  --cor-superficie-escura: var(--marca-cor-tinta);
+  --cor-superficie-escura-profunda: var(--marca-cor-tinta-profunda);
+  --cor-superficie-escura-elevada: var(--marca-cor-tinta-elevada);
+  --cor-vidro-cabecalho: var(--marca-cor-vidro-claro); // cabeçalho público claro
+  --cor-vidro-escuro: var(--marca-cor-vidro-escuro);
+  --cor-borda-sobre-escura: var(--marca-cor-borda-sobre-escura);
+  --cor-brilho-destaque: var(--marca-cor-brilho-destaque);
+  --cor-brilho-destaque-fraco: var(--marca-cor-brilho-destaque-fraco);
+  --cor-texto-sobre-escura: var(--marca-cor-porcelana);
+  --cor-texto-suave-sobre-escura: var(--marca-cor-neblina);
+  --cor-destaque-sobre-escuro: var(--marca-cor-destaque);
+}

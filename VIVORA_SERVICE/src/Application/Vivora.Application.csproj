@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ADR-0002: Application depende somente de Domain (EF/Npgsql/ASP.NET proibidos — ArchitectureTests) -->
+  <ItemGroup>
+    <ProjectReference Include="../Domain/Vivora.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- SEG-A07 (HU-002): o caso de uso de sessão registra o evento de segurança de reuso de
+         refresh (id de sessão + correlação, nunca o token). Abstrações de log first-party —
+         não violam R3 do ADR-0001 (EF/Npgsql/ASP.NET seguem proibidos); versão alinhada à
+         stack 10.0.16 do repositório. -->
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,13 @@
+@if (erroMapa()) {
+  <p class="mapa__erro" role="status">
+    Não foi possível carregar o mapa deste endereço agora. O endereço
+    completo está logo acima.
+  </p>
+} @else {
+  <div
+    #mapa
+    class="mapa__container"
+    role="img"
+    aria-label="Mapa com a localização do endereço informado"
+  ></div>
+}

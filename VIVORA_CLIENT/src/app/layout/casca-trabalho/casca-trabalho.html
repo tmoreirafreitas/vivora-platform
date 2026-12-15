@@ -1,0 +1,65 @@
+<div class="trabalho">
+  <a class="trabalho__pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <aside class="trilho">
+    <a class="trilho__marca" routerLink="/minha-conta" aria-label="VIVORA">
+      <span aria-hidden="true">vivora</span><span class="trilho__agora" aria-hidden="true"></span>
+    </a>
+
+    @if (ambiente(); as amb) {
+      <nav
+        class="trilho__nav"
+        [attr.aria-label]="amb.rotuloNav"
+        [style.--itens]="totalItens()"
+      >
+        @for (grupo of amb.grupos; track grupo.titulo) {
+          <p class="trilho__grupo" aria-hidden="true">{{ grupo.titulo }}</p>
+          @for (item of grupo.itens; track item.rota) {
+            <a
+              class="trilho__link"
+              [routerLink]="item.rota"
+              routerLinkActive="trilho__link--ativo"
+              [routerLinkActiveOptions]="{ exact: !!item.exato }"
+              ariaCurrentWhenActive="page"
+              [attr.aria-label]="item.rotulo"
+            >
+              <app-icone [nome]="item.icone" />
+              <span class="trilho__longo" aria-hidden="true">{{ item.rotulo }}</span>
+              <span class="trilho__curto" aria-hidden="true">{{ item.curto }}</span>
+            </a>
+          }
+        }
+      </nav>
+    }
+
+    <div class="trilho__usuario">
+      <span class="trilho__avatar" aria-hidden="true">{{ inicial() }}</span>
+      <div class="trilho__identidade">
+        <p class="trilho__nome">{{ nome() }}</p>
+        @if (ambiente(); as amb) {
+          <p class="trilho__papel">{{ amb.rotuloPapel }}</p>
+        }
+      </div>
+      <button
+        class="trilho__sair"
+        type="button"
+        aria-label="Sair da conta"
+        (click)="sair.emit()"
+      >
+        <app-icone nome="sair" />
+      </button>
+    </div>
+  </aside>
+
+  <div class="trabalho__area">
+    <div class="contexto">
+      <p class="contexto__data">
+        <span class="contexto__agora" aria-hidden="true"></span>
+        <span class="numeros-tabulares">{{ hoje }}</span>
+      </p>
+    </div>
+    <div class="trabalho__conteudo" id="conteudo">
+      <ng-content />
+    </div>
+  </div>
+</div>

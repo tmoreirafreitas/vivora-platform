@@ -1,0 +1,433 @@
+// Disponibilidade — estação de trabalho do profissional. No largo, a grade
+// semanal (uma linha por dia, como uma planilha de expediente) fica ao lado da
+// prévia dos horários gerados, que acompanha a rolagem; os bloqueios pontuais
+// vêm abaixo, com o formulário e a lista lado a lado. No estreito, tudo
+// empilha na mesma ordem. Tokens de nível 2/3 apenas.
+
+.disponibilidade__painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-5);
+}
+
+.disponibilidade__topo {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.disponibilidade__titulo {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+  letter-spacing: -0.03em;
+}
+
+.disponibilidade__fuso {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--cor-texto-suave);
+  line-height: 1.6;
+}
+
+.disponibilidade__carregando {
+  color: var(--cor-texto-suave);
+}
+
+.disponibilidade__aviso {
+  max-width: 34rem;
+  padding: var(--espaco-5);
+  border: 1px dashed var(--cor-borda-controle);
+  border-radius: var(--raio-card);
+  line-height: 1.6;
+}
+
+.disponibilidade__aviso-titulo {
+  margin: 0 0 var(--espaco-2);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.disponibilidade__aviso p {
+  margin: 0;
+}
+
+.disponibilidade__acao {
+  margin-top: var(--espaco-3) !important;
+}
+
+.disponibilidade__acao a {
+  color: var(--cor-acao);
+  font-weight: 600;
+}
+
+.alerta__tentar {
+  margin-inline-start: var(--espaco-2);
+  text-decoration: underline;
+}
+
+// Blocos de trabalho: superfícies brancas, sem sombra — a hierarquia vem do
+// título de cada bloco, não de efeitos.
+.disponibilidade__bloco {
+  min-width: 0;
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  background: var(--cor-superficie);
+}
+
+@media (min-width: 40rem) {
+  .disponibilidade__bloco {
+    padding: var(--espaco-5);
+  }
+}
+
+.disponibilidade__secao {
+  margin: 0 0 var(--espaco-1);
+  font-size: var(--fonte-titulo-h3);
+}
+
+.disponibilidade__subsecao {
+  margin: 0 0 var(--espaco-3);
+  font-size: 1.0625rem;
+}
+
+.disponibilidade__erro-faixas {
+  margin-bottom: var(--espaco-4);
+}
+
+.disponibilidade__semana {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-5);
+  align-items: start;
+}
+
+@media (min-width: 72rem) {
+  .disponibilidade__semana {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+
+  .disponibilidade__previa {
+    position: sticky;
+    top: calc(var(--espaco-5) + 3.5rem);
+  }
+}
+
+// Grade semanal: dias como linhas de uma tabela de expediente, separados por
+// fio. O nome do dia vira coluna quando o bloco tem largura para isso.
+.disponibilidade__grade {
+  container-type: inline-size;
+
+  > .campo__dica {
+    max-width: 44rem;
+    margin: 0 0 var(--espaco-4);
+  }
+}
+
+.dia {
+  display: grid;
+  gap: var(--espaco-2) var(--espaco-4);
+  padding: var(--espaco-4) 0;
+  border-top: 1px solid var(--cor-borda);
+
+  &:last-child {
+    border-bottom: 1px solid var(--cor-borda);
+  }
+}
+
+.dia__nome {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.dia__corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-4);
+  min-width: 0;
+
+  > .faixa,
+  > .campo__dica {
+    grid-column: 1 / -1;
+  }
+
+  > .campo__dica {
+    margin: 0;
+    padding-top: 0.6rem;
+  }
+}
+
+.faixa {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.faixa__rotulo {
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+}
+
+.faixa__hora {
+  width: 100%;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.faixa__remover {
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-height: 2.5rem;
+  font-size: var(--fonte-texto-apoio);
+  border-color: transparent;
+  color: var(--cor-erro);
+
+  &:hover:not(:disabled) {
+    border-color: var(--cor-erro);
+  }
+}
+
+.faixa__erro {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+// Ações secundárias do dia como botões de texto: presentes, mas sem competir
+// com as faixas.
+.dia__adicionar,
+.dia__copiar .botao {
+  min-height: 2.25rem;
+  padding-inline: var(--espaco-2);
+  border-color: transparent;
+  font-size: var(--fonte-texto-apoio);
+
+  &:hover:not(:disabled) {
+    border-color: var(--cor-borda-controle);
+  }
+}
+
+.dia__adicionar {
+  justify-self: start;
+}
+
+.dia__copiar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-2);
+  }
+
+  select {
+    min-height: 2.25rem;
+    padding: 0 var(--espaco-2);
+    border: 1px solid var(--cor-borda-controle);
+    border-radius: var(--raio-controle);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-family: inherit;
+  }
+}
+
+// No estreito a faixa vira "De [hora] até [hora]" com Remover logo abaixo; com
+// largura, tudo numa linha e o nome do dia em coluna própria.
+@container (min-width: 40rem) {
+  .dia {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .dia__nome {
+    padding-top: 0.6rem;
+  }
+
+  .dia__corpo {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .dia__copiar {
+    justify-content: flex-end;
+  }
+
+  .faixa {
+    grid-template-columns: auto 8.5rem auto 8.5rem auto;
+    justify-content: start;
+  }
+
+  .faixa__remover {
+    grid-column: auto;
+  }
+}
+
+// Rodapé da grade: duração e salvar na mesma faixa, alinhados pela base.
+.disponibilidade__duracao {
+  max-width: 22rem;
+  margin: var(--espaco-5) 0 var(--espaco-4);
+}
+
+.disponibilidade__rodape-grade {
+  display: flex;
+  justify-content: flex-end;
+}
+
+// Prévia: uma linha por dia, horários como fichas pequenas.
+.disponibilidade__previa > .campo__dica {
+  margin: 0 0 var(--espaco-4);
+}
+
+.previa {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.previa__dia {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-3) 0;
+  border-top: 1px solid var(--cor-borda);
+  color: var(--cor-texto);
+  font-size: var(--fonte-texto-apoio);
+
+  .campo__dica {
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+
+.previa__horario {
+  display: inline-block;
+  margin: 0 var(--espaco-1) var(--espaco-1) 0;
+  padding: 2px var(--espaco-2);
+  border-radius: var(--raio-sm);
+  background: var(--cor-superficie-suave);
+  color: var(--cor-acao-ativa);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+// Bloqueios: aviso de impacto, criação e lista.
+.disponibilidade__bloqueios > .campo__dica {
+  max-width: 44rem;
+  margin: 0 0 var(--espaco-3);
+}
+
+.disponibilidade__aviso-impacto {
+  max-width: 44rem;
+  margin: 0 0 var(--espaco-5);
+  padding: var(--espaco-3) var(--espaco-4);
+  border-radius: var(--raio-controle);
+  background: var(--cor-aviso-suave);
+  color: var(--cor-texto);
+  font-size: var(--fonte-texto-apoio);
+  line-height: 1.6;
+}
+
+.bloqueios__colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-6);
+}
+
+@media (min-width: 64rem) {
+  .bloqueios__colunas {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .bloqueios__lista {
+    padding-left: var(--espaco-6);
+    border-left: 1px solid var(--cor-borda);
+  }
+}
+
+.bloqueios__criar,
+.bloqueios__lista {
+  min-width: 0;
+}
+
+.disponibilidade__dia-inteiro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--espaco-3);
+  margin-bottom: var(--espaco-4);
+  padding-bottom: var(--espaco-4);
+  border-bottom: 1px solid var(--cor-borda);
+
+  .campo__rotulo {
+    flex-basis: 100%;
+  }
+
+  .campo__entrada {
+    flex: 1 1 10rem;
+  }
+}
+
+.disponibilidade__form-bloqueio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0 var(--espaco-4);
+
+  > p-button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+.bloqueios {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bloqueio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.bloqueio__info {
+  min-width: 0;
+}
+
+.bloqueio__tipo {
+  margin: 0;
+  font-weight: 600;
+}
+
+.bloqueio__periodo {
+  margin: 2px 0 0;
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+  font-variant-numeric: tabular-nums;
+}
+
+.bloqueio__motivo {
+  margin: 2px 0 0;
+  font-size: var(--fonte-texto-apoio);
+}
+
+.bloqueio__remover {
+  min-height: 2.25rem;
+  font-size: var(--fonte-texto-apoio);
+}
+
+.disponibilidade__mais-bloqueios {
+  margin-top: var(--espaco-4);
+}

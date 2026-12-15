@@ -1,0 +1,38 @@
+<header class="cabecalho">
+  <div class="cabecalho__interno">
+    <a class="cabecalho__marca" routerLink="/" aria-label="VIVORA">
+      <span aria-hidden="true">vivora</span><span class="cabecalho__agora" aria-hidden="true"></span>
+    </a>
+
+    <!-- Âncoras institucionais só existem na landing: em /busca e no perfil
+         público elas não levariam a lugar algum. -->
+    @if (secoes()) {
+      <nav class="cabecalho__navegacao" aria-label="Seções da página">
+        <a href="#beneficios">Benefícios</a>
+        <a href="#funcionalidades">Funcionalidades</a>
+        <a href="#como-funciona">Como funciona</a>
+      </nav>
+    }
+
+    <nav class="cabecalho__acoes" aria-label="Ações da conta">
+      <a class="acao-busca" routerLink="/busca">
+        <app-icone nome="busca" />
+        <span>Buscar profissionais</span>
+      </a>
+      @if (sessao.state() === 'authenticated') {
+        @if (sessao.user()?.papel === 'admin') {
+          <a class="acao-secundaria" routerLink="/administracao/validacao-de-profissionais">
+            Validação de cadastros
+          </a>
+        }
+        <a class="acao-primaria" routerLink="/minha-conta">Minha conta</a>
+        <button class="acao-secundaria acao-sair" type="button" (click)="sair()">
+          Sair
+        </button>
+      } @else {
+        <a class="acao-secundaria" routerLink="/acesso">Entrar</a>
+        <a class="acao-primaria" routerLink="/cadastro">Criar conta</a>
+      }
+    </nav>
+  </div>
+</header>

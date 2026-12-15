@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ADR-0002: EF Core + Npgsql confinados à Infrastructure (Premissa IV [B], regra R3 do ADR-0001) -->
+  <ItemGroup>
+    <ProjectReference Include="../Application/Vivora.Application.csproj" />
+    <ProjectReference Include="../Domain/Vivora.Domain.csproj" />
+  </ItemGroup>
+
+  <!-- Friend somente para a suíte de integração (não é camada de produto): os testes
+       exercitam mapeamento/schema via Set<T>() + MigrateAsync no banco real.
+       Api/Application/Domain não enxergam o DbContext internal — a fronteira
+       continua fechada para o produto. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Vivora.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MailKit" Version="5.1.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+    <!-- unificação explícita: o provider Npgsql transitivamente pede Relational 10.0.15,
+         e o EF Design 10.0.16 traz a 10.0.16 — MSB3277 tratado como erro pela constituição -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <!-- SEG-A01 (HU-002): BCrypt por biblioteca consolidada (BCrypt.Net-Next), custo ≥ 11 —
+         regra de dependência nova atendida: mantida, conhecida, MIT, sem dependências no net10. -->
+    <PackageReference Include="BCrypt.Net-Next" Version="4.2.1" />
+    <!-- Emissão do access JWT (SEG-A03/A04): System.IdentityModel.Tokens.Jwt alinhado à
+         cadeia do JwtBearer 10.0.16 da Api (Microsoft.IdentityModel.Tokens 8.19.2). -->
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.2" />
+    <!-- SEG-A04 (HU-002): validação do access JWT na composição do módulo (rota protegida
+         /sessoes/atual) — mesma versão do JwtBearer da Api; a validação de token é
+         mecanismo do módulo Identity, confinado aqui (regra R3 — Application não vê ASP.NET). -->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <!-- CVE-2026-128145 (NU1903 tratado como erro pela constituição): o JwtBearer traz
+         Microsoft.Bcl.Cryptography 10.0.2 transitivamente — pin direto na versão corrigida
+         10.0.16, alinhada à stack 10.0.16 do repositório. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <!-- Validação fail-fast da configuração de identidade na composição (SEG-A01/A03/C03):
+         GetValue<T> com padrão é extensão do Binder — first-party, MIT, versão alinhada à
+         stack 10.0.16 (a Api já o traz pelo shared framework; a classlib precisa da
+         referência explícita). -->
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.16" />
+  </ItemGroup>
+
+</Project>

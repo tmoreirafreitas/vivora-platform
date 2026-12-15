@@ -1,0 +1,355 @@
+// Landing "Hora marcada" — porcelana clara, título grande alinhado à esquerda,
+// régua de horários como objeto do hero e um único bloco em tinta.
+// Tokens de nível 2/3 apenas.
+
+.landing {
+  overflow-x: clip;
+}
+
+// ---- Hero -------------------------------------------------------------------
+
+.hero {
+  display: grid;
+  gap: var(--espaco-7);
+  max-width: var(--largura-conteudo);
+  margin: 0 auto;
+  padding: var(--espaco-7) var(--espaco-4) var(--espaco-8);
+}
+
+.hero__titulo {
+  max-width: 13ch;
+  margin: 0;
+  font-size: var(--fonte-titulo-hero);
+  font-weight: 650;
+  font-stretch: 92%;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  animation: subir var(--duracao-entrada) cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero__proposta {
+  max-width: 34rem;
+  margin: var(--espaco-5) 0 0;
+  color: var(--cor-texto-suave);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.hero__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-3) var(--espaco-5);
+  margin-top: var(--espaco-6);
+}
+
+.hero__acao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: 3.25rem;
+  padding: 0 var(--espaco-5);
+  border-radius: var(--raio-pill);
+  background: var(--cor-acao);
+  color: var(--cor-acao-texto);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--transicao-rapida);
+
+  &:hover {
+    background: var(--cor-acao-hover);
+  }
+}
+
+.hero__acao-secundaria {
+  color: var(--cor-texto);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--cor-borda-controle);
+  text-underline-offset: 0.3em;
+
+  &:hover {
+    text-decoration-color: var(--cor-texto);
+  }
+}
+
+// Vitrine: o momento em que o horário é garantido.
+.vitrine {
+  align-self: center;
+  padding: var(--espaco-5);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-painel);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-vitrina);
+}
+
+.vitrine__cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.vitrine__chip {
+  padding: var(--espaco-1) var(--espaco-3);
+  border-radius: var(--raio-pill);
+  background: var(--cor-superficie-suave);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+}
+
+.vitrine__local {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-1);
+  color: var(--cor-texto-suave);
+  font-size: var(--fonte-texto-apoio);
+}
+
+.vitrine__dia {
+  margin: var(--espaco-5) 0 var(--espaco-3);
+  font-weight: 600;
+}
+
+.vitrine__horarios {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-controle);
+    font-weight: 600;
+  }
+}
+
+.vitrine__ocupado {
+  color: var(--cor-texto-suave);
+  text-decoration: line-through;
+  background: var(--cor-fundo);
+}
+
+.vitrine__escolhido {
+  border-color: var(--cor-acao) !important;
+  background: var(--cor-acao);
+  color: var(--cor-acao-texto);
+}
+
+.vitrine__confirmacao {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  margin-top: var(--espaco-5);
+  padding-top: var(--espaco-5);
+  border-top: 1px dashed var(--cor-borda-controle);
+}
+
+.vitrine__hora {
+  font-size: var(--fonte-numeral);
+}
+
+.vitrine__selo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin-bottom: var(--espaco-2);
+  font-size: var(--fonte-texto-apoio);
+  font-weight: 600;
+
+  &::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cor-agora);
+    box-shadow: 0 0 0 4px var(--cor-agora-suave);
+  }
+}
+
+// ---- Seções -----------------------------------------------------------------
+
+.secao {
+  max-width: var(--largura-conteudo);
+  margin: 0 auto;
+  padding: var(--espaco-7) var(--espaco-4);
+  scroll-margin-top: var(--altura-cabecalho);
+}
+
+.secao__cabeca {
+  max-width: 40rem;
+  margin-bottom: var(--espaco-6);
+}
+
+.secao__titulo {
+  margin: 0;
+  font-size: var(--fonte-titulo-secao);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.secao__intro {
+  margin: var(--espaco-3) 0 0;
+  color: var(--cor-texto-suave);
+  font-size: 1.0625rem;
+}
+
+.beneficios {
+  display: grid;
+  gap: var(--espaco-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.beneficio {
+  padding-top: var(--espaco-5);
+  border-top: 1px solid var(--cor-texto);
+
+  h3 {
+    margin: var(--espaco-4) 0 var(--espaco-2);
+    font-size: 1.25rem;
+  }
+
+  p {
+    max-width: 32ch;
+    margin: 0;
+    color: var(--cor-texto-suave);
+  }
+}
+
+.beneficio__icone {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--raio-controle);
+  background: var(--cor-superficie-suave);
+  color: var(--cor-acao);
+}
+
+.painel {
+  padding: var(--espaco-6) var(--espaco-5);
+  border-radius: var(--raio-painel);
+  background: var(--cor-superficie-escura);
+  color: var(--cor-texto-sobre-escura);
+}
+
+.painel__titulo {
+  margin: 0 0 var(--espaco-5);
+  color: var(--cor-texto-sobre-escura);
+  font-size: var(--fonte-titulo-secao);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.painel__lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--espaco-3);
+    padding: var(--espaco-4) 0;
+    border-top: 1px solid var(--cor-borda-sobre-escura);
+    font-size: 1.0625rem;
+
+    &::before {
+      content: '';
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cor-destaque-sobre-escuro);
+      transform: translateY(-2px);
+    }
+  }
+}
+
+.passos {
+  display: grid;
+  gap: var(--espaco-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+
+.passo {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: var(--espaco-4);
+
+  p {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+}
+
+.passo__numero {
+  color: var(--cor-acao);
+  font-size: 3.5rem;
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+// ---- Tela larga -------------------------------------------------------------
+
+@media (min-width: 48rem) {
+  .hero,
+  .secao {
+    padding-inline: var(--espaco-5);
+  }
+
+  .beneficios {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .painel {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: var(--espaco-7);
+    padding: var(--espaco-7);
+  }
+
+  .passos {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--espaco-6);
+  }
+
+  .passo {
+    grid-template-columns: 1fr;
+    padding-top: var(--espaco-4);
+    border-top: 1px solid var(--cor-borda-controle);
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    grid-template-columns: 1.25fr 1fr;
+    align-items: center;
+    padding-block: var(--espaco-8) var(--espaco-7);
+  }
+
+  .vitrine {
+    transform: rotate(-1.5deg);
+  }
+}

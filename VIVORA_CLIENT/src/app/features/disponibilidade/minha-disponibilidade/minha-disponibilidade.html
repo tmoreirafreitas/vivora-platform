@@ -1,0 +1,449 @@
+<div class="disponibilidade">
+  <main class="disponibilidade__painel">
+    <header class="disponibilidade__topo">
+      <h1 class="disponibilidade__titulo">Minha disponibilidade</h1>
+      @if (ehProfissional() && !carregando() && !erroCarregamento()) {
+        <p class="disponibilidade__fuso">
+          Grade e bloqueios são interpretados no fuso
+          <strong>{{ servidor()?.fuso }}</strong> — ele vem do seu cadastro e, por enquanto, não é
+          editável aqui.
+        </p>
+      }
+    </header>
+
+    @if (!ehProfissional()) {
+      @if (sessao.user()) {
+        <div class="disponibilidade__aviso" role="status">
+          <h2 class="disponibilidade__aviso-titulo">Área do profissional</h2>
+          <p>
+            A disponibilidade é configurada pelo profissional de saúde. Sua conta de paciente não
+            tem grade de atendimento para publicar.
+          </p>
+          <p class="disponibilidade__acao">
+            <a routerLink="/minha-conta">Voltar para Minha conta</a>
+          </p>
+        </div>
+      } @else {
+        <p class="disponibilidade__carregando" role="status">Carregando…</p>
+      }
+    } @else if (carregando()) {
+      <p class="disponibilidade__carregando" role="status">Carregando sua disponibilidade…</p>
+    } @else if (erroCarregamento()) {
+      <div class="alerta" role="alert">
+        Não foi possível carregar sua disponibilidade. Verifique sua conexão e tente novamente.
+        <button class="alerta__tentar" type="button" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else {
+      @if (indisponivelGrade()) {
+        <div class="alerta" role="alert">
+          Não foi possível salvar sua grade. Verifique sua conexão e tente novamente.
+        </div>
+      } @else if (erroGrade()) {
+        <div class="alerta" role="alert">{{ erroGrade() }}</div>
+      }
+
+      @if (gradeSalva()) {
+        <div class="alerta alerta--sucesso" role="status">
+          Grade salva. Os horários livres dos pacientes já seguem a nova grade — consultas já
+          marcadas não mudam.
+        </div>
+      }
+
+      <div class="disponibilidade__semana">
+        <form
+          class="disponibilidade__bloco disponibilidade__grade"
+          [formGroup]="formGrade"
+          (ngSubmit)="salvarGrade()"
+          novalidate
+        >
+          <h2 class="disponibilidade__secao">Grade semanal</h2>
+          <p class="campo__dica">
+            Dias e horários em que você atende presencialmente. Os pacientes veem horários livres
+            recortados pela duração informada abaixo.
+          </p>
+
+          @if (erroFaixasRemoto()) {
+            <p class="campo__erro disponibilidade__erro-faixas" role="alert">
+              {{ erroFaixasRemoto() }}
+            </p>
+          }
+
+          <div formArrayName="faixas">
+            @for (dia of dias; track dia.diaSemana) {
+              <div class="dia">
+                <h3 class="dia__nome">{{ dia.nome }}</h3>
+                <div class="dia__corpo">
+                  @for (indice of indicesDoDia(dia.diaSemana); track indice) {
+                    <div class="faixa" [formGroupName]="indice">
+                      <span class="faixa__rotulo">De</span>
+                      <input
+                        type="time"
+                        class="campo__entrada faixa__hora"
+                        formControlName="inicio"
+                        [attr.aria-label]="'Início da faixa de ' + dia.rotulo"
+                      />
+                      <span class="faixa__rotulo">até</span>
+                      <input
+                        type="time"
+                        class="campo__entrada faixa__hora"
+                        formControlName="fim"
+                        [attr.aria-label]="'Fim da faixa de ' + dia.rotulo"
+                      />
+                      <button
+                        type="button"
+                        class="botao botao--contorno faixa__remover"
+                        (click)="removerFaixa(indice)"
+                        [attr.aria-label]="'Remover faixa de ' + dia.rotulo"
+                      >
+                        Remover
+                      </button>
+                      @if (faixaInvalidaExibida(indice)) {
+                        <p class="campo__erro faixa__erro">
+                          A faixa precisa terminar depois de começar.
+                        </p>
+                      }
+                    </div>
+                  }
+
+                  @if (indicesDoDia(dia.diaSemana).length === 0) {
+                    <p class="campo__dica">Sem atendimento neste dia.</p>
+                  }
+
+                  <button
+                    type="button"
+                    class="botao botao--contorno dia__adicionar"
+                    (click)="adicionarFaixa(dia.diaSemana)"
+                    [attr.aria-label]="'Adicionar faixa de ' + dia.rotulo"
+                  >
+                    Adicionar faixa
+                  </button>
+
+                  <div class="dia__copiar">
+                    <label>
+                      Copiar para
+                      <select
+                        [attr.aria-label]="'Dia de destino para copiar as faixas de ' + dia.rotulo"
+                        [value]="destinoDe(dia.diaSemana)"
+                        (change)="aoEscolherDestino(dia.diaSemana, $event)"
+                      >
+                        @for (outro of dias; track outro.diaSemana) {
+                          @if (outro.diaSemana !== dia.diaSemana) {
+                            <option [value]="outro.diaSemana">{{ outro.nome }}</option>
+                          }
+                        }
+                      </select>
+                    </label>
+                    <button
+                      type="button"
+                      class="botao botao--contorno"
+                      [disabled]="indicesDoDia(dia.diaSemana).length === 0"
+                      [attr.aria-label]="'Copiar faixas de ' + dia.rotulo + ' para o dia escolhido'"
+                      (click)="copiarDia(dia.diaSemana)"
+                    >
+                      Copiar faixas
+                    </button>
+                    <button
+                      type="button"
+                      class="botao botao--contorno"
+                      [disabled]="indicesDoDia(dia.diaSemana).length === 0"
+                      [attr.aria-label]="'Replicar faixas de ' + dia.rotulo + ' para todos os dias'"
+                      (click)="replicarSemana(dia.diaSemana)"
+                    >
+                      Replicar na semana
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="campo disponibilidade__duracao">
+            <label class="campo__rotulo" for="disp-duracao">
+              Duração de cada atendimento (minutos)
+            </label>
+            <input
+              id="disp-duracao"
+              pInputText
+              class="campo__entrada"
+              type="number"
+              min="1"
+              max="480"
+              formControlName="duracaoMinutos"
+              [attr.aria-invalid]="erroDuracaoExibido() ? true : null"
+              [attr.aria-describedby]="erroDuracaoExibido() ? 'disp-duracao-erro' : null"
+            />
+            <p class="campo__dica">
+              Cada horário livre dura esse tempo. A menor faixa da grade precisa comportar a
+              duração.
+            </p>
+            @if (mensagemDuracao()) {
+              <p class="campo__erro" id="disp-duracao-erro">
+                {{ mensagemDuracao() }}
+              </p>
+            }
+          </div>
+
+          <div class="disponibilidade__rodape-grade">
+            <p-button
+              type="submit"
+              [label]="salvandoGrade() ? 'Salvando…' : 'Salvar grade'"
+              [disabled]="salvandoGrade()"
+              [attr.aria-busy]="salvandoGrade() ? true : null"
+            />
+          </div>
+        </form>
+
+        <section
+          aria-labelledby="disp-previa-titulo"
+          class="disponibilidade__bloco disponibilidade__previa"
+        >
+          <h2 class="disponibilidade__secao" id="disp-previa-titulo">
+            Prévia dos horários gerados
+          </h2>
+          <p class="campo__dica">
+            Prévia a partir da grade atual do formulário, antes de salvar: os horários livres finais
+            ainda passam pelas exceções, pelas consultas agendadas e pela confirmação do servidor ao
+            salvar.
+          </p>
+          <ul class="previa">
+            @for (dia of previa(); track dia.rotulo) {
+              <li class="previa__dia">
+                <strong>{{ dia.rotulo }}</strong>
+                @if (dia.horarios.length === 0) {
+                  <span class="campo__dica">Sem atendimento neste dia.</span>
+                } @else {
+                  <span>
+                    @for (horario of dia.horarios.slice(0, 8); track horario) {
+                      <span class="previa__horario">{{ horario }}</span>
+                    }
+                    @if (dia.horarios.length > 8) {
+                      <span class="campo__dica">+{{ dia.horarios.length - 8 }} horários</span>
+                    }
+                  </span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      </div>
+
+      <section
+        aria-labelledby="disp-bloqueios-titulo"
+        class="disponibilidade__bloco disponibilidade__bloqueios"
+      >
+        <h2 class="disponibilidade__secao" id="disp-bloqueios-titulo">Bloqueios pontuais</h2>
+        <p class="campo__dica">
+          Folga, feriado ou outro bloqueio: nesse período nenhum horário fica livre para pacientes.
+          Para o dia inteiro, vá de 00:00 de um dia até 00:00 do seguinte.
+        </p>
+        <p class="disponibilidade__aviso-impacto" role="note">
+          Antes de confirmar: bloquear um período tira os horários livres dele. Consultas já
+          agendadas no período impedem o bloqueio — se houver conflito, o servidor avisa e nada é
+          salvo; nenhuma consulta já marcada é alterada automaticamente.
+        </p>
+
+        <div class="bloqueios__colunas">
+          <div class="bloqueios__criar">
+            <div class="campo disponibilidade__dia-inteiro">
+              <label class="campo__rotulo" for="disp-dia-inteiro-data">
+                Data do bloqueio de dia inteiro
+              </label>
+              <input
+                id="disp-dia-inteiro-data"
+                class="campo__entrada"
+                type="date"
+                (input)="aoAlterarDataDiaInteiro($event)"
+              />
+              <button
+                type="button"
+                class="botao botao--contorno"
+                [disabled]="!dataDiaInteiro()"
+                (click)="usarDiaInteiro()"
+              >
+                Usar dia inteiro
+              </button>
+            </div>
+
+            @if (indisponivelBloqueio()) {
+              <div class="alerta" role="alert">
+                Não foi possível criar o bloqueio. Verifique sua conexão e tente novamente.
+              </div>
+            } @else if (erroBloqueio()) {
+              <div class="alerta" role="alert">{{ erroBloqueio() }}</div>
+            }
+
+            @if (bloqueioCriado()) {
+              <div class="alerta alerta--sucesso" role="status">
+                Bloqueio criado. Os horários desse período saíram da disponibilidade.
+              </div>
+            }
+
+            <form
+              [formGroup]="formBloqueio"
+              (ngSubmit)="bloquear()"
+              novalidate
+              class="disponibilidade__form-bloqueio"
+            >
+              <div class="campo">
+                <label class="campo__rotulo" for="disp-bloqueio-tipo"> Tipo de bloqueio </label>
+                <select
+                  id="disp-bloqueio-tipo"
+                  class="campo__entrada"
+                  formControlName="tipo"
+                  [attr.aria-invalid]="erroBloqueioExibido('tipo') ? true : null"
+                  [attr.aria-describedby]="
+                    erroBloqueioExibido('tipo') ? 'disp-bloqueio-tipo-erro' : null
+                  "
+                >
+                  <option value="day_off">Folga</option>
+                  <option value="holiday">Feriado</option>
+                  <option value="block">Bloqueio</option>
+                </select>
+                @if (mensagemBloqueio('tipo')) {
+                  <p class="campo__erro" id="disp-bloqueio-tipo-erro">
+                    {{ mensagemBloqueio('tipo') }}
+                  </p>
+                }
+              </div>
+
+              <div class="campo">
+                <label class="campo__rotulo" for="disp-bloqueio-inicio"> Início do bloqueio </label>
+                <input
+                  id="disp-bloqueio-inicio"
+                  class="campo__entrada"
+                  type="datetime-local"
+                  formControlName="inicioLocal"
+                  [attr.aria-invalid]="erroBloqueioExibido('inicioLocal') ? true : null"
+                  [attr.aria-describedby]="
+                    erroBloqueioExibido('inicioLocal') ? 'disp-bloqueio-inicio-erro' : null
+                  "
+                />
+                @if (mensagemBloqueio('inicioLocal')) {
+                  <p class="campo__erro" id="disp-bloqueio-inicio-erro">
+                    {{ mensagemBloqueio('inicioLocal') }}
+                  </p>
+                }
+              </div>
+
+              <div class="campo">
+                <label class="campo__rotulo" for="disp-bloqueio-fim"> Fim do bloqueio </label>
+                <input
+                  id="disp-bloqueio-fim"
+                  class="campo__entrada"
+                  type="datetime-local"
+                  formControlName="fimLocal"
+                  [attr.aria-invalid]="erroBloqueioExibido('fimLocal') ? true : null"
+                  [attr.aria-describedby]="
+                    erroBloqueioExibido('fimLocal') ? 'disp-bloqueio-fim-erro' : null
+                  "
+                />
+                @if (mensagemBloqueio('fimLocal')) {
+                  <p class="campo__erro" id="disp-bloqueio-fim-erro">
+                    {{ mensagemBloqueio('fimLocal') }}
+                  </p>
+                }
+              </div>
+
+              <div class="campo">
+                <label class="campo__rotulo" for="disp-bloqueio-motivo"> Motivo (opcional) </label>
+                <input
+                  id="disp-bloqueio-motivo"
+                  class="campo__entrada"
+                  type="text"
+                  formControlName="motivo"
+                  placeholder="Ex.: congresso, recesso"
+                  [attr.aria-invalid]="erroBloqueioExibido('motivo') ? true : null"
+                  [attr.aria-describedby]="
+                    erroBloqueioExibido('motivo') ? 'disp-bloqueio-motivo-erro' : null
+                  "
+                />
+                @if (mensagemBloqueio('motivo')) {
+                  <p class="campo__erro" id="disp-bloqueio-motivo-erro">
+                    {{ mensagemBloqueio('motivo') }}
+                  </p>
+                }
+              </div>
+
+              <p-button
+                type="submit"
+                [label]="bloqueando() ? 'Bloqueando…' : 'Bloquear período'"
+                [disabled]="bloqueando()"
+                [attr.aria-busy]="bloqueando() ? true : null"
+              />
+            </form>
+          </div>
+
+          <div class="bloqueios__lista">
+            <h3 class="disponibilidade__subsecao">Bloqueios futuros</h3>
+
+            @if (erroRemocao()) {
+              <div class="alerta" role="alert">{{ erroRemocao() }}</div>
+            }
+
+            @if (erroBloqueios()) {
+              <div class="alerta" role="alert">
+                Não foi possível carregar seus bloqueios. Verifique sua conexão e tente novamente.
+                <button class="alerta__tentar" type="button" (click)="tentarNovamenteBloqueios()">
+                  Tentar novamente
+                </button>
+              </div>
+            }
+
+            @if (carregandoBloqueios() && bloqueios().length === 0) {
+              <p class="campo__dica" role="status">Carregando bloqueios…</p>
+            } @else if (bloqueios().length > 0) {
+              <ul class="bloqueios">
+                @for (excecao of bloqueios(); track excecao.id) {
+                  <li class="bloqueio">
+                    <div class="bloqueio__info">
+                      <p class="bloqueio__tipo">{{ rotuloTipo(excecao.tipo) }}</p>
+                      <p class="bloqueio__periodo">
+                        {{ formatarIntervalo(excecao) }}
+                      </p>
+                      @if (excecao.motivo) {
+                        <p class="bloqueio__motivo">{{ excecao.motivo }}</p>
+                      }
+                    </div>
+                    <button
+                      type="button"
+                      class="botao botao--contorno bloqueio__remover"
+                      (click)="removerBloqueio(excecao.id)"
+                      [disabled]="removendoId() === excecao.id"
+                      [attr.aria-label]="
+                        'Remover bloqueio: ' +
+                        rotuloTipo(excecao.tipo) +
+                        ' — ' +
+                        formatarIntervalo(excecao)
+                      "
+                    >
+                      Remover bloqueio
+                    </button>
+                  </li>
+                }
+              </ul>
+
+              @if (proximaPaginaBloqueios() !== null) {
+                <button
+                  type="button"
+                  class="botao botao--contorno disponibilidade__mais-bloqueios"
+                  (click)="mostrarMaisBloqueios()"
+                  [disabled]="carregandoBloqueios()"
+                  [attr.aria-busy]="carregandoBloqueios() ? true : null"
+                >
+                  {{ carregandoBloqueios() ? 'Carregando…' : 'Mostrar mais bloqueios' }}
+                </button>
+              }
+            } @else if (!erroBloqueios()) {
+              <p class="campo__dica">
+                Nenhum bloqueio futuro. Quando precisar de folga ou feriado, bloqueie o período no
+                formulário acima — ao remover, os horários voltam a ficar livres.
+              </p>
+            }
+          </div>
+        </div>
+      </section>
+    }
+  </main>
+</div>

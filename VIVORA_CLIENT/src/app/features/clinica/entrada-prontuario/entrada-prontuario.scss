@@ -1,0 +1,71 @@
+// Entrada do prontuário do paciente: leitura antes de tudo. Sem caixa nem
+// sombra — o texto clínico tem medida confortável e entrelinha generosa, e
+// aparece como foi escrito (quebras preservadas). Tokens de nível 2/3 apenas.
+
+:host {
+  display: block;
+}
+
+.entrada {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.entrada__titulo {
+  margin: 0;
+  font-family: var(--fonte-familia-titulo);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.entrada__autoria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espaco-3);
+  margin: 0;
+  font-size: var(--fonte-texto-apoio);
+}
+
+.entrada__autor {
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+.entrada__quando,
+.entrada__origem,
+.entrada__atualizado {
+  color: var(--cor-texto-suave);
+}
+
+.entrada__origem,
+.entrada__atualizado {
+  margin: 0;
+  font-size: var(--fonte-texto-apoio);
+}
+
+.entrada__texto {
+  max-width: 65ch;
+  margin: 0;
+  color: var(--cor-texto);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+// O preparo pede ação do paciente: recuo com filete na cor da ação, sem alarme.
+.entrada__preparo {
+  display: grid;
+  gap: var(--espaco-1);
+  margin-top: var(--espaco-1);
+  padding: var(--espaco-3) var(--espaco-4);
+  border-inline-start: 3px solid var(--cor-acao);
+  border-radius: 0 var(--raio-controle) var(--raio-controle) 0;
+  background: var(--cor-superficie-suave);
+}
+
+.entrada__preparo-titulo {
+  margin: 0;
+  font-weight: 600;
+}

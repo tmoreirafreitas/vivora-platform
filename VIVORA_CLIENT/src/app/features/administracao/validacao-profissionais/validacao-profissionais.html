@@ -1,0 +1,163 @@
+<div class="validacao">
+  <main class="validacao__painel">
+    <h1 class="validacao__titulo">Validação de cadastros</h1>
+    <p class="validacao__intro">
+      Cadastros de profissionais aguardando análise, do envio mais antigo ao mais
+      recente. Aprovar publica o perfil na busca; rejeitar pede o motivo para o
+      profissional corrigir e reenviar.
+    </p>
+
+    @if (feedback()) {
+      <p class="validacao__feedback" role="status">{{ feedback() }}</p>
+    }
+
+    @if (erroAcao()) {
+      <p class="validacao__erro" role="alert">{{ erroAcao() }}</p>
+    }
+
+    @if (carregando() && !paginaResposta()) {
+      <p class="validacao__estado" role="status">Carregando cadastros em análise…</p>
+    } @else if (acessoNegado()) {
+      <div class="validacao__estado" role="alert">
+        <h2>Acesso restrito à administração</h2>
+        <p>Esta área é só para quem valida cadastros de profissionais.</p>
+        <p><a routerLink="/minha-conta">Ir para minha conta</a></p>
+      </div>
+    } @else if (erroCarga()) {
+      <div class="validacao__estado" role="alert">
+        <p>Não foi possível carregar a fila de validação.</p>
+        <button type="button" class="validacao__botao" (click)="tentarNovamente()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (paginaResposta(); as pagina) {
+      @if (pagina.itens.length === 0) {
+        <p class="validacao__estado" role="status">
+          Nenhum cadastro aguardando validação.
+        </p>
+      } @else {
+        <ul class="validacao__lista">
+          @for (item of pagina.itens; track item.profissionalId) {
+            <li class="validacao__item">
+              <article>
+                <h2 class="validacao__nome">{{ item.nome }}</h2>
+                <p class="validacao__email">{{ item.email }}</p>
+
+                <dl class="validacao__dados">
+                  <div>
+                    <dt>Conselho</dt>
+                    <dd>{{ item.nomeConselho }} {{ item.registroConselho }}</dd>
+                  </div>
+                  <div>
+                    <dt>Especialidades</dt>
+                    <dd>{{ item.especialidades.join(', ') }}</dd>
+                  </div>
+                </dl>
+
+                <p class="validacao__meta">
+                  Enviado em {{ formatarEnvio(item.enviadoEm) }}
+                  @if (item.totalReenvios > 0) {
+                    <span class="validacao__reenvios">
+                      · {{ textoReenvios(item.totalReenvios) }}
+                    </span>
+                  }
+                </p>
+
+                @if (rejeitandoId() === item.profissionalId) {
+                  <form
+                    class="validacao__rejeicao"
+                    [formGroup]="formRejeicao"
+                    (ngSubmit)="confirmarRejeicao(item)"
+                    novalidate
+                  >
+                    <label for="motivo-{{ item.profissionalId }}">
+                      Motivo da rejeição
+                    </label>
+                    <textarea
+                      id="motivo-{{ item.profissionalId }}"
+                      rows="3"
+                      formControlName="motivo"
+                      aria-describedby="motivo-ajuda-{{ item.profissionalId }} motivo-erro-{{ item.profissionalId }}"
+                      [attr.aria-invalid]="erroMotivo() ? true : null"
+                    ></textarea>
+                    <p id="motivo-ajuda-{{ item.profissionalId }}" class="validacao__ajuda">
+                      O profissional verá este motivo e poderá corrigir os dados e
+                      reenviar. Máximo de 500 caracteres.
+                    </p>
+                    @if (erroMotivo()) {
+                      <p
+                        id="motivo-erro-{{ item.profissionalId }}"
+                        class="validacao__erro-campo"
+                        role="alert"
+                      >
+                        {{ erroMotivo() }}
+                      </p>
+                    }
+                    <div class="validacao__acoes">
+                      <button
+                        type="submit"
+                        class="validacao__botao validacao__botao--perigo"
+                        [disabled]="decidindoId() === item.profissionalId"
+                      >
+                        Confirmar rejeição
+                      </button>
+                      <button
+                        type="button"
+                        class="validacao__botao validacao__botao--discreto"
+                        (click)="cancelarRejeicao()"
+                        [disabled]="decidindoId() === item.profissionalId"
+                      >
+                        Cancelar rejeição
+                      </button>
+                    </div>
+                  </form>
+                } @else {
+                  <div class="validacao__acoes">
+                    <button
+                      type="button"
+                      class="validacao__botao validacao__botao--primario"
+                      (click)="aprovar(item)"
+                      [disabled]="decidindoId() === item.profissionalId"
+                    >
+                      Aprovar cadastro
+                    </button>
+                    <button
+                      type="button"
+                      class="validacao__botao validacao__botao--perigo"
+                      (click)="abrirRejeicao(item)"
+                      [disabled]="decidindoId() !== null"
+                    >
+                      Rejeitar cadastro
+                    </button>
+                  </div>
+                }
+              </article>
+            </li>
+          }
+        </ul>
+
+        @if (pagina.totalPaginas > 1) {
+          <nav class="validacao__paginacao" aria-label="Páginas da fila">
+            <button
+              type="button"
+              class="validacao__botao validacao__botao--discreto"
+              (click)="paginaAnterior()"
+              [disabled]="pagina.pagina <= 1 || carregando()"
+            >
+              Página anterior
+            </button>
+            <span>Página {{ pagina.pagina }} de {{ pagina.totalPaginas }}</span>
+            <button
+              type="button"
+              class="validacao__botao validacao__botao--discreto"
+              (click)="proximaPagina()"
+              [disabled]="!pagina.temProximaPagina || carregando()"
+            >
+              Próxima página
+            </button>
+          </nav>
+        }
+      }
+    }
+  </main>
+</div>

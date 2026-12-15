@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ADR-0002: Domain sem dependência externa (regra verificada em tests/ArchitectureTests) -->
+
+</Project>

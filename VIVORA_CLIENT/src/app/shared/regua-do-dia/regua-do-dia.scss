@@ -1,0 +1,142 @@
+// Régua do dia — escala de horas com fios verticais, blocos de atendimento em
+// menta com fio de petróleo e a agulha âmbar do agora. Rola na horizontal
+// quando não cabe (região focável). Tokens de nível 2/3 apenas.
+
+:host {
+  display: block;
+}
+
+.regua {
+  margin: 0;
+}
+
+.regua__rolagem {
+  overflow-x: auto;
+  padding: 0 var(--espaco-1);
+  border-radius: var(--raio-controle);
+  scrollbar-width: thin;
+}
+
+.regua__trilha {
+  position: relative;
+  min-width: calc(var(--intervalos, 10) * 4.75rem);
+  height: 8rem;
+  margin: 0 var(--espaco-4);
+}
+
+.regua__hora {
+  position: absolute;
+  top: 1.5rem;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid var(--cor-borda);
+}
+
+.regua__hora-rotulo {
+  position: absolute;
+  top: -1.5rem;
+  left: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.regua__blocos {
+  position: absolute;
+  inset: 2.25rem 0 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.regua__bloco {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 6px;
+  overflow: hidden;
+  container-type: inline-size;
+  border-left: 3px solid var(--cor-acao);
+  border-radius: 0 var(--raio-sm) var(--raio-sm) 0;
+  background: var(--cor-superficie-marcada);
+  color: var(--cor-texto);
+}
+
+.regua__bloco--realizada {
+  border-left-color: var(--cor-texto-suave);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--cor-fundo),
+    var(--cor-fundo) 4px,
+    var(--cor-superficie) 4px,
+    var(--cor-superficie) 8px
+  );
+  color: var(--cor-texto-suave);
+}
+
+.regua__bloco-hora {
+  font-family: var(--fonte-familia-titulo);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.regua__bloco-hora,
+.regua__bloco-titulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.regua__bloco-titulo {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+// Bloco estreito (30 min numa régua longa): só o horário; o nome está na lista.
+@container (max-width: 5.5rem) {
+  .regua__bloco-titulo {
+    display: none;
+  }
+}
+
+.regua__agora {
+  position: absolute;
+  top: 1.25rem;
+  bottom: 0;
+  z-index: 2;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--cor-agora);
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cor-agora);
+  }
+}
+
+.regua__agora-rotulo {
+  position: absolute;
+  top: -0.25rem;
+  left: 50%;
+  padding: 0 6px;
+  border-radius: var(--raio-pill);
+  background: var(--cor-agora);
+  color: var(--cor-superficie-escura);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  transform: translate(-50%, -50%);
+}

@@ -1,0 +1,220 @@
+<div class="prontuario">
+  <main class="prontuario__painel">
+    <h1 class="prontuario__titulo">
+      {{ pacienteNome() ? 'Prontuário de ' + pacienteNome() : 'Prontuário' }}
+    </h1>
+
+    @if (sessao.user() && !ehProfissional()) {
+      <div class="prontuario__aviso" role="status">
+        <h2 class="prontuario__aviso-titulo">Área do profissional</h2>
+        <p>
+          O prontuário do profissional fica na conta do profissional. Entre com uma
+          conta de profissional para ver os prontuários dos pacientes que você atende.
+        </p>
+      </div>
+    } @else if (!ehProfissional() || carregando()) {
+      <p class="prontuario__carregando" role="status">Carregando o prontuário…</p>
+    } @else if (semVinculo()) {
+      <div class="prontuario__aviso" role="status">
+        <p>
+          Você não tem vínculo de atendimento com este paciente. O prontuário fica
+          disponível apenas para os profissionais que atendem o paciente.
+        </p>
+        <p class="prontuario__acao">
+          <a routerLink="/minha-conta/agenda">Voltar para a agenda</a>
+        </p>
+      </div>
+    } @else {
+      <p class="prontuario__novo-pedido">
+        <a
+          class="prontuario__novo-pedido-link"
+          [routerLink]="caminhoNovoPedido()"
+        >Novo pedido de exames</a>
+      </p>
+
+      <section class="prontuario__secao">
+        <h2 class="prontuario__secao-titulo">Registros e pedidos de exames</h2>
+
+        <div class="prontuario__busca">
+          <label for="prontuario-busca">Buscar no prontuário</label>
+          <input
+            id="prontuario-busca"
+            pInputText
+            type="search"
+            placeholder="Autor, trecho do registro ou exame"
+            (input)="aoBuscar($event)"
+          />
+          <p class="prontuario__busca-ajuda">
+            A busca vale para os itens já carregados abaixo.
+          </p>
+        </div>
+
+        @if (erroRegistros() && registros().length === 0) {
+          <div class="alerta" role="alert">
+            Não foi possível carregar os registros. Verifique sua conexão e tente
+            novamente.
+            <button
+              type="button"
+              class="alerta__tentar"
+              aria-label="Tentar novamente os registros"
+              (click)="tentarNovamenteRegistros()"
+            >
+              Tentar novamente
+            </button>
+          </div>
+        } @else if (registros().length === 0) {
+          <p class="prontuario__vazio" role="status">
+            Nenhum registro ainda. Os registros das consultas realizadas aparecem aqui
+            em ordem cronológica.
+          </p>
+        } @else if (registrosVisiveis().length === 0) {
+          <p class="prontuario__vazio" role="status">
+            Nenhum registro corresponde à busca. Limpe o texto para ver a
+            timeline completa.
+          </p>
+        } @else {
+          <ul class="prontuario__lista">
+            @for (registro of registrosVisiveis(); track registro.id) {
+              @if (registro.tipo === 'pedido-exames') {
+                <li class="registro-prontuario registro-prontuario--pedido">
+                  <div class="registro-prontuario__cabecalho">
+                    <span class="registro-prontuario__autor">{{ registro.autorNome }}</span>
+                    <span class="registro-prontuario__consulta">
+                      Pedido de exames de {{ rotuloDia(registro.criadoEm) }}
+                    </span>
+                  </div>
+                  @if (registro.consultaInicio && registro.consultaFim) {
+                    <p class="registro-prontuario__origem">
+                      Pedido no atendimento de {{ rotuloConsulta(registro.consultaInicio, registro.consultaFim) }}
+                    </p>
+                  }
+                  <p class="registro-prontuario__conteudo">{{ registro.exames }}</p>
+                  @if (registro.instrucoes) {
+                    <div class="registro-prontuario__instrucoes">
+                      <span class="registro-prontuario__instrucoes-rotulo">Instruções</span>
+                      <p class="registro-prontuario__conteudo">{{ registro.instrucoes }}</p>
+                    </div>
+                  }
+                  @if (ehMeuRegistro(registro)) {
+                    <div class="registro-prontuario__acoes">
+                      <a
+                        class="registro-prontuario__link"
+                        [attr.aria-label]="'Editar pedido de exames de ' + rotuloDia(registro.criadoEm)"
+                        [routerLink]="['/minha-conta/prontuario', pacienteId(), 'pedidos-exames', registro.id]"
+                      >Editar pedido</a>
+                    </div>
+                  }
+                </li>
+              } @else {
+              <li class="registro-prontuario">
+                <div class="registro-prontuario__cabecalho">
+                  <span class="registro-prontuario__autor">{{ registro.autorNome }}</span>
+                  <span class="registro-prontuario__consulta">
+                    Consulta de {{ rotuloConsulta(registro.consultaInicio, registro.consultaFim) }}
+                  </span>
+                </div>
+                <p class="registro-prontuario__conteudo">{{ registro.conteudo }}</p>
+                @if (ehMeuRegistro(registro)) {
+                  <div class="registro-prontuario__acoes">
+                    <a
+                      class="registro-prontuario__link"
+                      [attr.aria-label]="'Editar registro da consulta de ' + pacienteNome()"
+                      [routerLink]="['/minha-conta/agenda', registro.consultaId, 'registro']"
+                    >Editar registro</a>
+                    <a
+                      class="registro-prontuario__link"
+                      [attr.aria-label]="'Pedir exames do atendimento de ' + rotuloConsulta(registro.consultaInicio, registro.consultaFim)"
+                      [routerLink]="caminhoNovoPedido()"
+                      [queryParams]="{ consultaId: registro.consultaId, inicio: registro.consultaInicio, fim: registro.consultaFim }"
+                    >Pedir exames</a>
+                  </div>
+                }
+              </li>
+              }
+            }
+          </ul>
+        }
+
+        @if (erroRegistros() && registros().length > 0) {
+          <div class="alerta" role="alert">
+            Não foi possível carregar mais registros.
+            <button
+              type="button"
+              class="alerta__tentar"
+              aria-label="Tentar novamente os registros"
+              (click)="tentarNovamenteRegistros()"
+            >
+              Tentar novamente
+            </button>
+          </div>
+        }
+
+        @if (proximaPaginaRegistros() !== null) {
+          <button
+            type="button"
+            class="prontuario__mais"
+            [disabled]="carregandoMaisRegistros()"
+            (click)="mostrarMaisRegistros()"
+          >
+            {{ carregandoMaisRegistros() ? 'Carregando mais registros…' : 'Mostrar mais registros' }}
+          </button>
+        }
+      </section>
+
+      <section class="prontuario__secao">
+        <h2 class="prontuario__secao-titulo">Consultas realizadas sem registro</h2>
+
+        @if (erroRealizadas()) {
+          <div class="alerta" role="alert">
+            Não foi possível carregar as consultas realizadas. Verifique sua conexão e
+            tente novamente.
+            <button
+              type="button"
+              class="alerta__tentar"
+              aria-label="Tentar novamente as consultas realizadas"
+              (click)="tentarNovamenteRealizadas()"
+            >
+              Tentar novamente
+            </button>
+          </div>
+        } @else if (realizadas().length === 0) {
+          <p class="prontuario__vazio" role="status">
+            Todas as suas consultas realizadas com este paciente já têm registro.
+          </p>
+        } @else {
+          <ul class="prontuario__lista">
+            @for (consulta of realizadas(); track consulta.id) {
+              <li class="consulta-sem-registro">
+                <span class="consulta-sem-registro__quando">
+                  {{ rotuloConsulta(consulta.inicio, consulta.fim) }}
+                </span>
+                <a
+                  class="consulta-sem-registro__link"
+                  [attr.aria-label]="'Registrar atendimento da consulta de ' + pacienteNome()"
+                  [routerLink]="['/minha-conta/agenda', consulta.id, 'registro']"
+                >Registrar atendimento</a>
+                <a
+                  class="consulta-sem-registro__link"
+                  [attr.aria-label]="'Pedir exames do atendimento de ' + rotuloConsulta(consulta.inicio, consulta.fim)"
+                  [routerLink]="caminhoNovoPedido()"
+                  [queryParams]="{ consultaId: consulta.id, inicio: consulta.inicio, fim: consulta.fim }"
+                >Pedir exames</a>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (proximaPaginaRealizadas() !== null) {
+          <button
+            type="button"
+            class="prontuario__mais"
+            [disabled]="carregandoMaisRealizadas()"
+            (click)="mostrarMaisRealizadas()"
+          >
+            {{ carregandoMaisRealizadas() ? 'Carregando mais consultas…' : 'Mostrar mais consultas' }}
+          </button>
+        }
+      </section>
+    }
+  </main>
+</div>
