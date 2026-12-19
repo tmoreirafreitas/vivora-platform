@@ -1,6 +1,6 @@
 # Constituição — VIVORA
 
-**Versão:** 1.2 · **Atualizada:** 2026-12-10 · **Emendas:** 2
+**Versão:** 1.3 · **Atualizada:** 2026-12-18 · **Emendas:** 3
 
 > Premissas inegociáveis de engenharia deste projeto — todo desenvolvimento, automatizado ou manual, as segue. Violação de premissa **[B]** impede a entrega; **[I]** exige justificativa técnica explícita aceita pelo responsável e registrada na entrega. As premissas são agnósticas de linguagem e stack: a ferramenta e o comando que medem cada premissa automatizada são definidos no pipeline para a stack em uso; este documento fixa a regra e o número, não o instrumento.
 
@@ -115,9 +115,15 @@ Deve_Desabilitar_Botao_De_Cadastro_Enquanto_Requisicao_Estiver_Em_Andamento
 
 **Esclarecimento complementar à Premissa II:** KISS e YAGNI orientam a simplicidade da implementação e evitam complexidade desnecessária. Não devem ser interpretados como justificativa para reduzir a qualidade visual, eliminar contexto necessário, empobrecer fluxos ou restringir a criatividade na experiência do usuário.
 
+## Premissa XII — Legibilidade do código
+- **[B]** Proibido invocar repositório ou serviço de escrita por item dentro de loop; coleções são persistidas por operação em lote do contrato (adicionar/remover o conjunto numa só chamada) — Verificação: revisão de código + teste de integração
+- **[I]** O cabeçalho de um loop itera apenas variável ou propriedade nomeada; o resultado de chamada de método (consulta, espera assíncrona, filtro, cálculo) é atribuído antes a variável com nome de intenção — Verificação: revisão de código
+- **[I]** Nomes revelam intenção (`lembretesParaDescartar`, não `lista` ou `x`); expressão complexa vira variável explicativa; retorno antecipado em vez de aninhamento — Verificação: revisão de código
+
 ## Emendas
 | Versão | Data | O que mudou e por quê |
 |---|---|---|
 | 1.0 | 2026-12-08 | Redação inicial |
 | 1.1 | 2026-12-08 | Criada Premissa X — resultados estruturados para condições previsíveis de negócio, exceções restritas a falhas técnicas e a defesa de invariante violada por erro de programação, teste de arquitetura bloqueante e regra equivalente para frontend. Motivo: impedir exceção como controle de fluxo e padronizar o tratamento de erros entre camadas |
 | 1.2 | 2026-12-10 | Adicionadas regras em IV (tipo transversal no núcleo transversal) e VII (subpastas por núcleo semântico no módulo; componente frontend em pasta própria). Motivo: tornar verificável a convenção de organização praticada nos refactors de 2026-12-10, hoje só registrada em documento de arquitetura |
+| 1.3 | 2026-12-18 | Criada Premissa XII — legibilidade: escrita em lote em vez de repositório por item em loop; loops iteram variáveis nomeadas; nomes que revelam intenção. Motivo: casos de uso chamavam o repositório item a item dentro de `foreach`, escondendo o custo e dificultando a leitura |
