@@ -177,11 +177,10 @@ internal sealed class AppointmentRepository(VivoraDbContext context) : IAppointm
     /// <summary>Adiciona só as ainda detached — entre tentativas da remarcação as novas seguem Added.</summary>
     private void AdicionarNotificacoesNovas(IReadOnlyList<Notification> notificacoes)
     {
-        foreach (var notificacao in notificacoes)
-        {
-            if (context.Entry(notificacao).State == EntityState.Detached)
-                context.Set<Notification>().Add(notificacao);
-        }
+        var notificacoesDetached = notificacoes
+            .Where(notificacao => context.Entry(notificacao).State == EntityState.Detached)
+            .ToList();
+        context.Set<Notification>().AddRange(notificacoesDetached);
     }
 
     /// <summary>

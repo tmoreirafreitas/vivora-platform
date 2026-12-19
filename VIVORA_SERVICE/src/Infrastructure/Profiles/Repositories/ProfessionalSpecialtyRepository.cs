@@ -11,8 +11,8 @@ namespace Vivora.Infrastructure.Profiles.Repositories;
 /// </summary>
 internal sealed class ProfessionalSpecialtyRepository(VivoraDbContext context) : IProfessionalSpecialtyRepository
 {
-    public Task AddAsync(ProfessionalSpecialty link, CancellationToken cancellationToken) =>
-        context.Set<ProfessionalSpecialty>().AddAsync(link, cancellationToken).AsTask();
+    public Task AddRangeAsync(IReadOnlyCollection<ProfessionalSpecialty> links, CancellationToken cancellationToken) =>
+        context.Set<ProfessionalSpecialty>().AddRangeAsync(links, cancellationToken);
 
     public async Task<IReadOnlyList<ProfessionalSpecialty>> ListByProfessionalIdAsync(
         Guid professionalId, CancellationToken cancellationToken) =>
@@ -21,9 +21,6 @@ internal sealed class ProfessionalSpecialtyRepository(VivoraDbContext context) :
             .OrderBy(ps => ps.SpecialtyId)
             .ToListAsync(cancellationToken);
 
-    public Task RemoveAsync(ProfessionalSpecialty link, CancellationToken cancellationToken)
-    {
-        context.Set<ProfessionalSpecialty>().Remove(link);
-        return Task.CompletedTask;
-    }
+    public void RemoveRange(IReadOnlyCollection<ProfessionalSpecialty> links) =>
+        context.Set<ProfessionalSpecialty>().RemoveRange(links);
 }

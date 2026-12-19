@@ -12,12 +12,15 @@ public interface INotificationRepository
 {
     Task AddAsync(Notification notification, CancellationToken cancellationToken);
 
+    /// <summary>Grava o conjunto de notificações numa só operação, na mesma transação do fato.</summary>
+    Task AddRangeAsync(IReadOnlyCollection<Notification> notifications, CancellationToken cancellationToken);
+
     /// <summary>Todas as comunicações de uma consulta, rastreadas para o caso de uso atualizar/remover.</summary>
     Task<IReadOnlyList<Notification>> ListTrackedByAppointmentAsync(
         Guid appointmentId, CancellationToken cancellationToken);
 
-    /// <summary>Remove a linha na transação corrente (ex.: lembrete ainda não disparado de consulta encerrada).</summary>
-    void Remove(Notification notification);
+    /// <summary>Remove o conjunto na transação corrente (ex.: lembretes ainda não disparados de consulta encerrada).</summary>
+    void RemoveRange(IReadOnlyCollection<Notification> notifications);
 
     /// <summary>
     /// Página da central do dono (HU-011 AC4): só inbox já vencidas, em ordem cronológica

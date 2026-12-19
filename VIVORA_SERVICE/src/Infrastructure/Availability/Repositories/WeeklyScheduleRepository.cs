@@ -19,12 +19,9 @@ internal sealed class WeeklyScheduleRepository(VivoraDbContext context) : IWeekl
             .ThenBy(w => w.StartTime)
             .ToListAsync(cancellationToken);
 
-    public Task AddAsync(WeeklySchedule range, CancellationToken cancellationToken) =>
-        context.Set<WeeklySchedule>().AddAsync(range, cancellationToken).AsTask();
+    public Task AddRangeAsync(IReadOnlyCollection<WeeklySchedule> ranges, CancellationToken cancellationToken) =>
+        context.Set<WeeklySchedule>().AddRangeAsync(ranges, cancellationToken);
 
-    public Task RemoveAsync(WeeklySchedule range, CancellationToken cancellationToken)
-    {
-        context.Set<WeeklySchedule>().Remove(range);
-        return Task.CompletedTask;
-    }
+    public void RemoveRange(IReadOnlyCollection<WeeklySchedule> ranges) =>
+        context.Set<WeeklySchedule>().RemoveRange(ranges);
 }

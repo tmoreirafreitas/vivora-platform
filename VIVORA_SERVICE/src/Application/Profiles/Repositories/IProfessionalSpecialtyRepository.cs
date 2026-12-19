@@ -8,7 +8,8 @@ namespace Vivora.Application.Profiles.Repositories;
 /// </summary>
 public interface IProfessionalSpecialtyRepository
 {
-    Task AddAsync(ProfessionalSpecialty link, CancellationToken cancellationToken);
+    /// <summary>Grava o conjunto de vínculos numa só operação, na transação corrente.</summary>
+    Task AddRangeAsync(IReadOnlyCollection<ProfessionalSpecialty> links, CancellationToken cancellationToken);
 
     /// <summary>
     /// Vínculos atuais do profissional, com tracking: servem à leitura do perfil e à
@@ -17,5 +18,6 @@ public interface IProfessionalSpecialtyRepository
     Task<IReadOnlyList<ProfessionalSpecialty>> ListByProfessionalIdAsync(
         Guid professionalId, CancellationToken cancellationToken);
 
-    Task RemoveAsync(ProfessionalSpecialty link, CancellationToken cancellationToken);
+    /// <summary>Remove o conjunto de vínculos numa só operação, na transação corrente.</summary>
+    void RemoveRange(IReadOnlyCollection<ProfessionalSpecialty> links);
 }

@@ -46,13 +46,12 @@ public sealed class CancelarMinhaConsulta(
         // Aviso ao profissional e desconto do lembrete pendente na MESMA transação (HU-011 AC2/AC3).
         var aviso = await montarNotificacoes.ParaConsultaCanceladaAsync(
             consulta, command.PatientId, agora, cancellationToken);
-        foreach (var notificacao in aviso)
-            await notificacaoRepository.AddAsync(notificacao, cancellationToken);
+        await notificacaoRepository.AddRangeAsync(aviso, cancellationToken);
 
         var existentes = await notificacaoRepository.ListTrackedByAppointmentAsync(
             consulta.Id, cancellationToken);
-        foreach (var lembrete in montarNotificacoes.LembretesParaDescartar(existentes, agora))
-            notificacaoRepository.Remove(lembrete);
+        var lembretesParaDescartar = montarNotificacoes.LembretesParaDescartar(existentes, agora);
+        notificacaoRepository.RemoveRange(lembretesParaDescartar);
 
         var commit = await unitOfWork.CommitAsync(cancellationToken);
         if (commit.IsFailure)
