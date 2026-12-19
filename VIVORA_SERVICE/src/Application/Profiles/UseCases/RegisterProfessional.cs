@@ -54,11 +54,10 @@ public sealed class RegisterProfessional(
         await credentialingRepository.AddAsync(ProfessionalCredentialing.Create(
             professionalId, command.CouncilName, command.CouncilRegistration, agora), cancellationToken);
 
-        foreach (var specialtyId in specialtyIds)
-        {
-            await professionalSpecialtyRepository.AddAsync(
-                ProfessionalSpecialty.Create(professionalId, specialtyId), cancellationToken);
-        }
+        var vinculos = specialtyIds
+            .Select(specialtyId => ProfessionalSpecialty.Create(professionalId, specialtyId))
+            .ToList();
+        await professionalSpecialtyRepository.AddRangeAsync(vinculos, cancellationToken);
 
         // Primeiro envio do histórico append-only (DER §1.7): o ato de cadastrar submeteu.
         await credentialingSubmissionRepository.AddAsync(

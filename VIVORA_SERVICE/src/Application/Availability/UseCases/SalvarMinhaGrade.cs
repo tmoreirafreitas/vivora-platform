@@ -46,14 +46,15 @@ public sealed class SalvarMinhaGrade(
             settings.ChangeDuration(command.DuracaoMinutos, agora);
         }
 
-        foreach (var atual in await weeklyScheduleRepository.ListByProfessionalIdAsync(
-                     command.ProfessionalId, cancellationToken))
-            await weeklyScheduleRepository.RemoveAsync(atual, cancellationToken);
+        var faixasAtuais = await weeklyScheduleRepository.ListByProfessionalIdAsync(
+            command.ProfessionalId, cancellationToken);
+        var faixasNovas = command.Faixas
+            .Select(faixa => WeeklySchedule.Create(
+                Guid.CreateVersion7(), command.ProfessionalId, faixa.DiaSemana, faixa.Inicio, faixa.Fim, agora))
+            .ToList();
 
-        foreach (var faixa in command.Faixas)
-            await weeklyScheduleRepository.AddAsync(WeeklySchedule.Create(
-                Guid.CreateVersion7(), command.ProfessionalId, faixa.DiaSemana, faixa.Inicio, faixa.Fim, agora),
-                cancellationToken);
+        weeklyScheduleRepository.RemoveRange(faixasAtuais);
+        await weeklyScheduleRepository.AddRangeAsync(faixasNovas, cancellationToken);
 
         var commit = await unitOfWork.CommitAsync(cancellationToken);
         if (commit.IsFailure)

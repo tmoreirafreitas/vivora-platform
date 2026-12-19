@@ -12,7 +12,9 @@ public interface IWeeklyScheduleRepository
     Task<IReadOnlyList<WeeklySchedule>> ListByProfessionalIdAsync(
         Guid professionalId, CancellationToken cancellationToken);
 
-    Task AddAsync(WeeklySchedule range, CancellationToken cancellationToken);
+    /// <summary>Grava o conjunto de faixas numa só operação, na transação corrente.</summary>
+    Task AddRangeAsync(IReadOnlyCollection<WeeklySchedule> ranges, CancellationToken cancellationToken);
 
-    Task RemoveAsync(WeeklySchedule range, CancellationToken cancellationToken);
+    /// <summary>Remove o conjunto de faixas numa só operação, na transação corrente.</summary>
+    void RemoveRange(IReadOnlyCollection<WeeklySchedule> ranges);
 }

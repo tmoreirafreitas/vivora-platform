@@ -23,8 +23,11 @@ internal sealed class NotificationRepository(VivoraDbContext context) : INotific
             .Where(n => n.AppointmentId == appointmentId)
             .ToListAsync(cancellationToken);
 
-    public void Remove(Notification notification) =>
-        context.Set<Notification>().Remove(notification);
+    public Task AddRangeAsync(IReadOnlyCollection<Notification> notifications, CancellationToken cancellationToken) =>
+        context.Set<Notification>().AddRangeAsync(notifications, cancellationToken);
+
+    public void RemoveRange(IReadOnlyCollection<Notification> notifications) =>
+        context.Set<Notification>().RemoveRange(notifications);
 
     // Central (HU-011 AC4): leitura sem rastreio, só inbox vencida do dono; a ordem é o
     // instante em que a mensagem vale para ele (vencimento), com desempates determinísticos.

@@ -78,11 +78,13 @@ public sealed class SalvarMeuPerfil(
             professionalId, cancellationToken);
         var currentIds = currentLinks.Select(link => link.SpecialtyId).ToHashSet();
 
-        foreach (var link in currentLinks.Where(link => !desired.Contains(link.SpecialtyId)))
-            await specialtyRepository.RemoveAsync(link, cancellationToken);
+        var linksToRemove = currentLinks.Where(link => !desired.Contains(link.SpecialtyId)).ToList();
+        var linksToAdd = desiredIds
+            .Where(id => !currentIds.Contains(id))
+            .Select(specialtyId => ProfessionalSpecialty.Create(professionalId, specialtyId))
+            .ToList();
 
-        foreach (var specialtyId in desiredIds.Where(id => !currentIds.Contains(id)))
-            await specialtyRepository.AddAsync(
-                ProfessionalSpecialty.Create(professionalId, specialtyId), cancellationToken);
+        specialtyRepository.RemoveRange(linksToRemove);
+        await specialtyRepository.AddRangeAsync(linksToAdd, cancellationToken);
     }
 }

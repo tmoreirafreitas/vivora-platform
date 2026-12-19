@@ -43,8 +43,8 @@ public sealed class MarcarConsultaRealizada(
         // (HU-011); o já disparado fica como histórico.
         var existentes = await notificacaoRepository.ListTrackedByAppointmentAsync(
             consulta.Id, cancellationToken);
-        foreach (var lembrete in montarNotificacoes.LembretesParaDescartar(existentes, agora))
-            notificacaoRepository.Remove(lembrete);
+        var lembretesParaDescartar = montarNotificacoes.LembretesParaDescartar(existentes, agora);
+        notificacaoRepository.RemoveRange(lembretesParaDescartar);
 
         var commit = await unitOfWork.CommitAsync(cancellationToken);
         if (commit.IsFailure)
